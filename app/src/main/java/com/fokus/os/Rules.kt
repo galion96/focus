@@ -1,0 +1,79 @@
+package com.fokus.os
+
+import android.net.Uri
+
+data class Rule(val host: String, val path: String)
+
+data class Preset(val name: String, val rules: List<String>)
+
+object Rules {
+    val PRESETS = listOf(
+        Preset("Društvene mreže (Facebook, Instagram, TikTok, X, Reddit…)", listOf(
+            "facebook.com", "fb.com", "fb.watch", "messenger.com", "instagram.com", "cdninstagram.com",
+            "threads.net", "tiktok.com", "tiktokv.com", "tiktokcdn.com", "twitter.com", "x.com",
+            "snapchat.com", "reddit.com", "pinterest.com", "9gag.com",
+        )),
+        Preset("YouTube Shorts", listOf("youtube.com/shorts")),
+        Preset("Sav YouTube", listOf("youtube.com", "youtu.be", "googlevideo.com", "youtube-nocookie.com")),
+        Preset("Portali s vijestima", listOf(
+            "index.hr", "jutarnji.hr", "vecernji.hr", "24sata.hr", "net.hr", "dnevnik.hr", "rtl.hr",
+            "klix.ba", "avaz.ba", "n1info.ba", "n1info.hr", "bljesak.info", "dnevno.hr", "telegram.hr",
+        )),
+        Preset("Kladionice", listOf(
+            "mozzartbet.com", "mozzartbet.ba", "meridianbet.ba", "meridianbet.com", "admiralbet.ba",
+            "wwin.com", "premier-kladionica.com", "germaniasport.hr", "supersport.hr", "bet365.com",
+            "pinnacle.com", "1xbet.com", "stake.com",
+        )),
+        Preset("Sadržaj za odrasle", listOf(
+            "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com", "youporn.com",
+            "onlyfans.com", "chaturbate.com", "stripchat.com", "spankbang.com",
+        )),
+        Preset("Online kupovina (Temu, AliExpress, Shein…)", listOf(
+            "temu.com", "aliexpress.com", "shein.com", "wish.com", "olx.ba", "njuskalo.hr",
+        )),
+    )
+
+    fun parse(raw: String): Rule? {
+        var s = raw.trim().lowercase()
+        if (s.isEmpty()) return null
+        s = s.removePrefix("https://").removePrefix("http://").removePrefix("www.")
+        val slash = s.indexOf('/')
+        val host = (if (slash >= 0) s.substring(0, slash) else s).trimEnd('.')
+        var path = if (slash >= 0) s.substring(slash) else ""
+        if (path == "/") path = ""
+        if (host.isEmpty() || !host.contains('.')) return null
+        return Rule(host, path)
+    }
+
+    fun normalize(raw: String): String? = parse(raw)?.let { it.host + it.path }
+
+    private fun hostMatches(rule: Rule, host: String): Boolean {
+        val h = host.lowercase().removePrefix("www.")
+        return h == rule.host || h.endsWith("." + rule.host)
+    }
+
+    private fun matches(rule: Rule, uri: Uri): Boolean {
+        val host = uri.host ?: return false
+        if (!hostMatches(rule, host)) return false
+        if (rule.path.isEmpty()) return true
+        val p = (uri.path ?: "").lowercase()
+        return p == rule.path || p.startsWith(rule.path.trimEnd('/') + "/") || p.startsWith(rule.path)
+    }
+
+    /** Smije li se stranica (main frame) otvoriti. */
+    fun isAllowed(c: Config, url: String): Boolean {
+        val uri = Uri.parse(url)
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme == "about" || scheme == "data" || scheme == "blob") return true
+        if (scheme != "http" && scheme != "https") return false
+        if (c.blockRules.mapNotNull { parse(it) }.any { matches(it, uri) }) return false
+        if (c.whitelistMode && c.allowRules.mapNotNull { parse(it) }.none { matches(it, uri) }) return false
+        return true
+    }
+
+    /** Za resurse unutar stranice (slike, skripte) i za DNS: samo pravila bez putanje. */
+    fun hostBlocked(c: Config, host: String): Boolean =
+        c.blockRules.mapNotNull { parse(it) }.any { it.path.isEmpty() && hostMatches(it, host) }
+
+    fun dnsBlocked(c: Config, host: String): Boolean = c.dnsFilter && hostBlocked(c, host)
+}
