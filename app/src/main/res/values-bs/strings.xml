@@ -118,7 +118,7 @@
     <string name="preset_youtube">Sav YouTube</string>
     <string name="preset_news">Portali s vijestima</string>
     <string name="preset_betting">Kladionice</string>
-    <string name="preset_adult">Sadržaj za odrasle</string>
+    <string name="preset_adult">Sadržaj za odrasle (+ Cloudflare porodični filter za cijeli telefon)</string>
     <string name="preset_shopping">Online kupovina (Temu, AliExpress, Shein…)</string>
 
     <string name="bloat_title">Baterija i privatnost</string>

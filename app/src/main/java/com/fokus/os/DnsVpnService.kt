@@ -25,6 +25,7 @@ class DnsVpnService : VpnService() {
         private const val TAG = "FokusDns"
         private const val FAKE_DNS = "10.111.222.2"
         private val UPSTREAM = listOf("1.1.1.1", "9.9.9.9")
+        private val UPSTREAM_FAMILY = listOf("1.1.1.3", "1.0.0.3")
     }
 
     private var iface: ParcelFileDescriptor? = null
@@ -124,7 +125,7 @@ class DnsVpnService : VpnService() {
     }
 
     private fun forward(q: ByteArray): ByteArray? {
-        for (up in UPSTREAM) {
+        for (up in if (Rules.familyDns(Store.get(this))) UPSTREAM_FAMILY else UPSTREAM) {
             try {
                 DatagramSocket().use { s ->
                     protect(s)

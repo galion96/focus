@@ -131,7 +131,7 @@
     <string name="preset_youtube">All of YouTube</string>
     <string name="preset_news">News portals</string>
     <string name="preset_betting">Betting sites</string>
-    <string name="preset_adult">Adult content</string>
+    <string name="preset_adult">Adult content (+ Cloudflare family filter for the whole phone)</string>
     <string name="preset_shopping">Online shopping (Temu, AliExpress, Shein…)</string>
 
     <!-- Background apps -->

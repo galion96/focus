@@ -76,4 +76,12 @@ object Rules {
         c.blockRules.mapNotNull { parse(it) }.any { it.path.isEmpty() && hostMatches(it, host) }
 
     fun dnsBlocked(c: Config, host: String): Boolean = c.dnsFilter && hostBlocked(c, host)
+
+    /**
+     * Ako je uključen paket "Sadržaj za odrasle", DNS ide preko Cloudflare for Families (1.1.1.3),
+     * koji blokira milione adult i malware domena, a ne samo ovih nekoliko s liste.
+     * Isključuje se samo uklanjanjem tih pravila, a to traži otključavanje.
+     */
+    fun familyDns(c: Config): Boolean =
+        PRESETS.first { it.nameRes == R.string.preset_adult }.rules.any { it in c.blockRules }
 }
