@@ -47,14 +47,30 @@ fun Context.vbox(pad: Int = 20) = LinearLayout(this).apply {
 
 fun Context.hbox() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
-fun Activity.screen(content: View) {
+/** Postavlja sadržaj u ScrollView; ako je ekran već prikazan, zadrži poziciju skrolanja. */
+fun Activity.screen(content: View, keepScroll: Boolean = false) {
+    val old = (findViewById<View>(android.R.id.content) as? android.view.ViewGroup)?.getChildAt(0) as? ScrollView
+    val y = if (keepScroll) old?.scrollY ?: 0 else 0
     val sv = ScrollView(this)
     sv.setBackgroundColor(Col.BG)
     sv.addView(content)
     setContentView(sv)
+    if (y > 0) sv.post { sv.scrollTo(0, y) }
 }
 
 fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
+/** Checkboxovi za grupe pozadinskih aplikacija; prikazuje koliko ih je instalirano. */
+fun Context.bloatChecks(v: android.widget.LinearLayout, c: Config, onChange: () -> Unit) {
+    for (g in Bloat.GROUPS) {
+        val n = Bloat.installed(this, g).size
+        v.addView(check(getString(g.nameRes) + "  (" + n + ")", g.id in c.bloatGroups) { _, on ->
+            if (on) c.bloatGroups.add(g.id) else c.bloatGroups.remove(g.id)
+            onChange()
+        })
+        v.addView(label(getString(g.descRes), 13f, Col.MUTED).apply { setPadding(dp(40), 0, 0, dp(6)) })
+    }
+}
 
 fun Context.formatDelay(min: Int): String = when {
     min == 0 -> getString(R.string.delay_none)

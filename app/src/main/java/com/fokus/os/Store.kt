@@ -18,6 +18,7 @@ data class Config(
     var unlockedUntil: Long = 0L,
     var blockDebugging: Boolean = false,
     var hiddenByUs: MutableSet<String> = mutableSetOf(),
+    var bloatGroups: MutableSet<String> = mutableSetOf(),
 ) {
     val isUnlocked: Boolean get() = !locked || System.currentTimeMillis() < unlockedUntil
 
@@ -31,6 +32,7 @@ data class Config(
         put("unlockReadyAt", unlockReadyAt); put("unlockedUntil", unlockedUntil)
         put("blockDebugging", blockDebugging)
         put("hiddenByUs", JSONArray(hiddenByUs.toList()))
+        put("bloatGroups", JSONArray(bloatGroups.toList()))
     }.toString()
 
     companion object {
@@ -57,6 +59,7 @@ data class Config(
                 unlockedUntil = o.optLong("unlockedUntil"),
                 blockDebugging = o.optBoolean("blockDebugging"),
                 hiddenByUs = o.optJSONArray("hiddenByUs").strings().toMutableSet(),
+                bloatGroups = o.optJSONArray("bloatGroups").strings().toMutableSet(),
             )
         }
     }

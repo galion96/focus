@@ -120,4 +120,19 @@
     <string name="preset_betting">Kladionice</string>
     <string name="preset_adult">Sadržaj za odrasle</string>
     <string name="preset_shopping">Online kupovina (Temu, AliExpress, Shein…)</string>
+
+    <string name="bloat_title">Baterija i privatnost</string>
+    <string name="bloat_body">Ugasi predinstalirane aplikacije koje rade u pozadini, troše bateriju i šalju podatke. Potpuno prestaju raditi, a Deaktiviraj ih vraća. Broj pokazuje koliko ih je na ovom telefonu.</string>
+    <string name="bloat_samsung">Samsung telemetrija i dodaci</string>
+    <string name="bloat_samsung_desc">Dijagnostika, praćenje korištenja, Samsung Free, Members, Savjeti, TV Plus, Pay, SmartThings, Digital Wellbeing</string>
+    <string name="bloat_bixby">Bixby</string>
+    <string name="bloat_bixby_desc">Bixby glasovni asistent, buđenje glasom, Bixby Vision</string>
+    <string name="bloat_facebook">Skriveni Facebook servisi</string>
+    <string name="bloat_facebook_desc">Facebook App Manager i servisi koje Samsung predinstalira (rade i bez Facebook aplikacije)</string>
+    <string name="bloat_games">Igre i AR igračke</string>
+    <string name="bloat_games_desc">Game Launcher, Game Optimizing Service, AR Zone, AR Emoji, naljepnice</string>
+    <string name="bloat_preinstalled">Predinstalirane tuđe aplikacije</string>
+    <string name="bloat_preinstalled_desc">OneDrive, Office, LinkedIn, Netflix aktivacija</string>
+    <string name="bloat_google">Google dodaci (de-Google)</string>
+    <string name="bloat_google_desc">Google aplikacija i Asistent, Duo/Meet, Feedback, Google Wellbeing, telemetrija. Play trgovina i Play servisi ostaju.</string>
 </resources>

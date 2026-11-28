@@ -129,10 +129,14 @@ object Policy {
 
         val keep = neverHide(ctx)
         val browsers = browserPackages(ctx)
-        val candidates = launchableApps(ctx).map { it.pkg }.toSet() + browsers + c.hiddenByUs
+        val launchable = launchableApps(ctx).map { it.pkg }.toSet()
+        val bloat = Bloat.enabledPackages(c).filter { Bloat.isInstalled(ctx, it) }.toSet()
+        val candidates = launchable + browsers + bloat + c.hiddenByUs
         var changed = false
         for (p in candidates) {
-            val hide = p !in keep && (p in browsers || p !in c.allowedApps)
+            val hide = p !in keep && (p in browsers ||
+                (p in launchable && p !in c.allowedApps) ||
+                (p !in launchable && p in bloat))
             try {
                 if (dpm.isApplicationHidden(admin, p) != hide) dpm.setApplicationHidden(admin, p, hide)
                 if (hide) changed = c.hiddenByUs.add(p) or changed

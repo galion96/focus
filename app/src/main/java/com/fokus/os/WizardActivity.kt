@@ -14,7 +14,7 @@ import android.widget.RadioGroup
 class WizardActivity : Activity() {
     private var step = 0
     private val draft: Config by lazy {
-        Config().also { it.allowedApps.addAll(Policy.suggested(this)) }
+        Config().also { it.allowedApps.addAll(Policy.suggested(this)); it.bloatGroups.addAll(Bloat.DEFAULT_ON) }
     }
     private val presetOn = mutableSetOf(0, 1)   // društvene mreže + Shorts po defaultu
     private var customBlock = ""
@@ -104,6 +104,9 @@ class WizardActivity : Activity() {
         v.addView(label(getString(R.string.wiz_dns_title), 22f, bold = true))
         v.addView(label(getString(R.string.wiz_dns_body), 14f, Col.MUTED))
         v.addView(check(getString(R.string.wiz_dns_check), draft.dnsFilter) { _, on -> draft.dnsFilter = on })
+        v.addView(label(getString(R.string.bloat_title), 22f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        v.addView(label(getString(R.string.bloat_body), 14f, Col.MUTED))
+        bloatChecks(v, draft) { }
     }
 
     private fun unlock(v: LinearLayout) {

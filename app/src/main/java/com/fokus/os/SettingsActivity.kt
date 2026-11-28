@@ -81,6 +81,10 @@ class SettingsActivity : Activity() {
             c.dnsFilter = on; save(c)
         })
 
+        section(v, getString(R.string.bloat_title))
+        v.addView(label(getString(R.string.bloat_body), 14f, Col.MUTED))
+        bloatChecks(v, c) { save(c) }
+
         section(v, getString(R.string.sec_unlock))
         v.addView(stepper(getString(R.string.set_len, c.unlockSentences), lengths, c.unlockSentences) { nv, harder ->
             if (!harder && !loosen()) return@stepper
@@ -108,7 +112,7 @@ class SettingsActivity : Activity() {
                 }
                 .setNegativeButton(R.string.cancel, null).show()
         })
-        screen(v)
+        screen(v, keepScroll = true)
     }
 
     private fun section(v: LinearLayout, title: String) {

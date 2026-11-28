@@ -133,4 +133,20 @@
     <string name="preset_betting">Betting sites</string>
     <string name="preset_adult">Adult content</string>
     <string name="preset_shopping">Online shopping (Temu, AliExpress, Shein…)</string>
+
+    <!-- Background apps -->
+    <string name="bloat_title">Battery and privacy</string>
+    <string name="bloat_body">Turn off preinstalled apps that run in the background, drain the battery and send data. They stop running completely; Deactivate brings them back. The number shows how many are on this phone.</string>
+    <string name="bloat_samsung">Samsung telemetry and extras</string>
+    <string name="bloat_samsung_desc">Diagnostics, usage tracking, Samsung Free, Members, Tips, TV Plus, Pay, SmartThings, Digital Wellbeing</string>
+    <string name="bloat_bixby">Bixby</string>
+    <string name="bloat_bixby_desc">Bixby voice assistant, wake word, Bixby Vision</string>
+    <string name="bloat_facebook">Hidden Facebook services</string>
+    <string name="bloat_facebook_desc">Facebook App Manager and services Samsung preinstalls (they run even without the Facebook app)</string>
+    <string name="bloat_games">Games and AR toys</string>
+    <string name="bloat_games_desc">Game Launcher, Game Optimizing Service, AR Zone, AR Emoji, stickers</string>
+    <string name="bloat_preinstalled">Preinstalled third-party apps</string>
+    <string name="bloat_preinstalled_desc">OneDrive, Office, LinkedIn, Netflix activation</string>
+    <string name="bloat_google">Google extras (de-Google)</string>
+    <string name="bloat_google_desc">Google app and Assistant, Duo/Meet, Feedback, Google Wellbeing, telemetry. Play Store and Play Services stay.</string>
 </resources>
