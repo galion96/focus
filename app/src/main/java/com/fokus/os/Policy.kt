@@ -54,6 +54,18 @@ object Policy {
         "com.samsung.android.app.contacts", "com.google.android.contacts",
         "com.sec.android.app.clockpackage", "com.google.android.deskclock",
         "com.samsung.android.calendar", "com.google.android.calendar",
+        "com.sec.android.gallery3d", "com.google.android.apps.photos",
+        // komunikacija i posao
+        "com.viber.voip", "org.telegram.messenger", "org.thoughtcrime.securesms", "com.beeper.android",
+        "com.microsoft.teams", "us.zoom.videomeetings",
+        // 2FA
+        "com.google.android.apps.authenticator2", "com.authy.authy", "com.twofasapp", "com.verisign.mvip.main",
+        // banke i plaćanje (BiH / HR)
+        "org.ping.intesasanpaolo.elba.mobile", "hr.erstebank.george", "com.aircash.aircash",
+        "com.transferwise.android", "com.payoneer.android", "ba.raiffeisen.rbbhmobile", "ba.unicredit.mobile",
+        "hr.pbz.mobile", "hr.zaba.mobile", "hr.rba.mobile",
+        // satovi, zdravlje
+        "com.garmin.android.apps.connectmobile", "com.samsung.android.app.watchmanager",
     )
 
     fun admin(ctx: Context) = ComponentName(ctx, FokusAdmin::class.java)
