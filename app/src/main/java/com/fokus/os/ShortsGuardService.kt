@@ -41,8 +41,19 @@ class ShortsGuardService : AccessibilityService() {
         }
     }
 
+    /** Drugi početni ekrani (npr. Samsung One UI Home) — ako se pojave umjesto Focusa, vraćamo na Focus. */
+    private var otherHomes: Set<String> = emptySet()
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        otherHomes = try {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_HOME), 0)
+                .map { it.activityInfo.packageName }.filter { it != packageName }.toSet()
+        } catch (_: Exception) { emptySet() }
+        // slušamo i te pakete, ne samo YouTube
+        serviceInfo = serviceInfo.apply { packageNames = (otherHomes + YT).toTypedArray() }
         try {
             registerReceiver(pkgReceiver, android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED)
                 .apply { addDataScheme("package") })
@@ -52,7 +63,9 @@ class ShortsGuardService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
-        if (e?.packageName != YT) return
+        if (e == null) return
+        if (e.packageName in otherHomes) { guardHome(e); return }
+        if (e.packageName != YT) return
         if (!Store.get(this).shortsGuard) return
         val now = System.currentTimeMillis()
         if (now - lastAction < 700) return
@@ -65,6 +78,19 @@ class ShortsGuardService : AccessibilityService() {
             performGlobalAction(GLOBAL_ACTION_BACK)
             Toast.makeText(this, R.string.guard_blocked, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Tuđi launcher u prvom planu (osim ekrana nedavnih aplikacija) → Home, a to je Focus. */
+    private fun guardHome(e: AccessibilityEvent) {
+        if (e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val cls = e.className?.toString() ?: return
+        if (cls.contains("Recents", ignoreCase = true) || !Store.get(this).setupDone) return
+        if (!cls.endsWith("LauncherActivity") && !cls.contains("Launcher", ignoreCase = true)) return
+        val now = System.currentTimeMillis()
+        if (now - lastAction < 700) return
+        lastAction = now
+        Log.i(TAG, "tuđi launcher ($cls) → Focus")
+        performGlobalAction(GLOBAL_ACTION_HOME)
     }
 
     private fun isShorts(root: AccessibilityNodeInfo): Boolean {

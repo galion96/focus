@@ -22,6 +22,13 @@ class FokusAdmin : DeviceAdminReceiver()
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
+        // nakon ažuriranja Focusa sistem privremeno pokaže Samsungov launcher: vrati Focus na ekran
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && Store.get(context).setupDone) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) { android.util.Log.w("Fokus", "home after update", e) }
+        }
         Thread {
             try { Policy.apply(context.applicationContext, force = true) } finally { pending.finish() }
         }.start()
