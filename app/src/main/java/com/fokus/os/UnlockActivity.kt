@@ -43,7 +43,8 @@ class UnlockActivity : Activity() {
                 v.addView(label(getString(R.string.unlock_open, min.toInt()), 16f, Col.ACCENT))
                 v.addView(button(getString(R.string.unlock_open_settings)) { openSettings() })
                 v.addView(button(getString(R.string.unlock_lock_now)) {
-                    c.unlockedUntil = 0; Store.save(this, c); render()
+                    c.unlockedUntil = 0; Store.save(this, c)
+                    Thread { Policy.apply(applicationContext, force = true) }.start(); render()
                 })
             }
             c.unlockReadyAt > 0 && now < c.unlockReadyAt -> {
@@ -58,6 +59,7 @@ class UnlockActivity : Activity() {
                 c.unlockReadyAt = 0
                 c.unlockedUntil = now + WINDOW_MS
                 Store.save(this, c)
+                Thread { Policy.apply(applicationContext, force = true) }.start()
                 openSettings(); return
             }
             else -> {
@@ -96,7 +98,7 @@ class UnlockActivity : Activity() {
             var pasted = false
             override fun beforeTextChanged(s: CharSequence?, st: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, before: Int, count: Int) {
-                if (!guard && count - before > 2) pasted = true
+                if (!guard && count > 2) pasted = true   // i zamjena označenog teksta lijepljenjem
             }
             override fun afterTextChanged(s: Editable?) {
                 if (guard) return
@@ -132,6 +134,7 @@ class UnlockActivity : Activity() {
         if (c.unlockDelayMin <= 0) {
             c.unlockedUntil = now + WINDOW_MS
             Store.save(this, c)
+            Thread { Policy.apply(applicationContext, force = true) }.start()
             openSettings()
         } else {
             c.unlockReadyAt = now + c.unlockDelayMin * 60_000L

@@ -76,7 +76,7 @@
     <string name="set_len">Text length: %1$d sentences</string>
     <string name="set_wait">Waiting: %1$s</string>
     <string name="sec_protect">Protection</string>
-    <string name="set_block_debug">Block USB debugging (turn on only when everything is set up)</string>
+    <string name="set_block_debug">Block USB debugging (allowed only while unlocked)</string>
     <string name="sec_danger">Danger zone</string>
     <string name="set_deactivate">Deactivate Focus and restore the phone</string>
     <string name="deact_title">Deactivate Focus?</string>
@@ -167,4 +167,5 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="edit_hint">Reorder with ▲ ▼</string>
     <string name="edit_done">✓ Done</string>
+    <string name="set_strict_installs">Block installing and updating apps (strictest; allowed only while unlocked)</string>
 </resources>

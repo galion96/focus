@@ -19,7 +19,7 @@ class SettingsActivity : Activity() {
 
     private fun save(c: Config) {
         Store.save(this, c)
-        Thread { Policy.apply(applicationContext) }.start()
+        Thread { Policy.apply(applicationContext, force = true) }.start()
         render()
     }
 
@@ -111,6 +111,10 @@ class SettingsActivity : Activity() {
             if (!on && !loosen()) { box.isChecked = true; return@check }
             c.blockDebugging = on; save(c)
         })
+        v.addView(check(getString(R.string.set_strict_installs), c.strictInstalls) { box, on ->
+            if (!on && !loosen()) { box.isChecked = true; return@check }
+            c.strictInstalls = on; save(c)
+        })
 
         section(v, getString(R.string.sec_danger))
         v.addView(button(getString(R.string.set_deactivate)) {
@@ -119,7 +123,11 @@ class SettingsActivity : Activity() {
                 .setTitle(R.string.deact_title)
                 .setMessage(R.string.deact_msg)
                 .setPositiveButton(R.string.deact_ok) { _, _ ->
-                    Policy.deactivate(applicationContext); toast(getString(R.string.deact_done)); finish()
+                    val app = applicationContext
+                    Thread {
+                        Policy.deactivate(app)
+                        runOnUiThread { toast(getString(R.string.deact_done)); finish() }
+                    }.start()
                 }
                 .setNegativeButton(R.string.cancel, null).show()
         })

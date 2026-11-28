@@ -109,6 +109,9 @@ class WizardActivity : Activity() {
         v.addView(label(getString(R.string.bloat_title), 22f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
         v.addView(label(getString(R.string.bloat_body), 14f, Col.MUTED))
         bloatChecks(v, draft) { }
+        v.addView(label(getString(R.string.sec_protect), 22f, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        v.addView(check(getString(R.string.set_block_debug), draft.blockDebugging) { _, on -> draft.blockDebugging = on })
+        v.addView(check(getString(R.string.set_strict_installs), draft.strictInstalls) { _, on -> draft.strictInstalls = on })
     }
 
     private fun unlock(v: LinearLayout) {

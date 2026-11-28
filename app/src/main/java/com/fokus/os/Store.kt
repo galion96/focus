@@ -2,6 +2,8 @@ package com.fokus.os
 
 import android.content.Context
 import org.json.JSONArray
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 import org.json.JSONObject
 
 data class Config(
@@ -16,13 +18,28 @@ data class Config(
     var unlockDelayMin: Int = 0,
     var unlockReadyAt: Long = 0L,
     var unlockedUntil: Long = 0L,
-    var blockDebugging: Boolean = false,
+    var blockDebugging: Boolean = true,
     var hiddenByUs: MutableSet<String> = mutableSetOf(),
     var bloatGroups: MutableSet<String> = mutableSetOf(),
     var shortsGuard: Boolean = true,
     var appOrder: MutableList<String> = mutableListOf(),
+    var strictInstalls: Boolean = false,
 ) {
     val isUnlocked: Boolean get() = !locked || System.currentTimeMillis() < unlockedUntil
+
+    /** Zaključano i nije u prozoru otključavanja: tada vrijede i najstroža ograničenja (debugging, instalacije). */
+    val enforcing: Boolean get() = locked && System.currentTimeMillis() >= unlockedUntil
+
+    /** Kolekcije se dijele između UI niti, VPN niti i WebView niti: copy-on-write sprečava ConcurrentModificationException. */
+    fun makeThreadSafe(): Config {
+        if (allowedApps !is CopyOnWriteArraySet) allowedApps = CopyOnWriteArraySet(allowedApps)
+        if (blockRules !is CopyOnWriteArrayList) blockRules = CopyOnWriteArrayList(blockRules)
+        if (allowRules !is CopyOnWriteArrayList) allowRules = CopyOnWriteArrayList(allowRules)
+        if (hiddenByUs !is CopyOnWriteArraySet) hiddenByUs = CopyOnWriteArraySet(hiddenByUs)
+        if (bloatGroups !is CopyOnWriteArraySet) bloatGroups = CopyOnWriteArraySet(bloatGroups)
+        if (appOrder !is CopyOnWriteArrayList) appOrder = CopyOnWriteArrayList(appOrder)
+        return this
+    }
 
     fun toJson(): String = JSONObject().apply {
         put("setupDone", setupDone); put("locked", locked)
@@ -37,6 +54,7 @@ data class Config(
         put("bloatGroups", JSONArray(bloatGroups.toList()))
         put("shortsGuard", shortsGuard)
         put("appOrder", JSONArray(appOrder))
+        put("strictInstalls", strictInstalls)
     }.toString()
 
     companion object {
@@ -66,6 +84,7 @@ data class Config(
                 bloatGroups = o.optJSONArray("bloatGroups").strings().toMutableSet(),
                 shortsGuard = o.optBoolean("shortsGuard", true),
                 appOrder = o.optJSONArray("appOrder").strings(),
+                strictInstalls = o.optBoolean("strictInstalls"),
             )
         }
     }
@@ -76,12 +95,19 @@ object Store {
 
     fun get(ctx: Context): Config {
         cached?.let { return it }
-        val c = Config.fromJson(prefs(ctx).getString("cfg", null))
+        // pokvaren JSON ne smije srušiti početni ekran; čuvamo ga sa strane i nastavljamo
+        val raw = prefs(ctx).getString("cfg", null)
+        val c = try { Config.fromJson(raw) } catch (e: Exception) {
+            prefs(ctx).edit().putString("cfg_broken", raw).commit()
+            Config(setupDone = raw != null, locked = raw != null)
+        }.makeThreadSafe()
         cached = c
         return c
     }
 
+    @Synchronized
     fun save(ctx: Context, c: Config) {
+        c.makeThreadSafe()
         cached = c
         prefs(ctx).edit().putString("cfg", c.toJson()).commit()
     }

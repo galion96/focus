@@ -38,7 +38,7 @@ object Rules {
         if (s.isEmpty()) return null
         s = s.removePrefix("https://").removePrefix("http://").removePrefix("www.")
         val slash = s.indexOf('/')
-        val host = (if (slash >= 0) s.substring(0, slash) else s).trimEnd('.')
+        val host = (if (slash >= 0) s.substring(0, slash) else s).trimEnd('.').substringBefore(':')
         var path = if (slash >= 0) s.substring(slash) else ""
         if (path == "/") path = ""
         if (host.isEmpty() || !host.contains('.')) return null
@@ -60,12 +60,26 @@ object Rules {
         return p == rule.path || p.startsWith(rule.path.trimEnd('/') + "/") || p.startsWith(rule.path)
     }
 
-    /** Smije li se stranica (main frame) otvoriti. */
+    /** Proxy/prevodilac/arhiva stranice preko kojih se otvara bilo šta; blokirane čim postoji ijedno pravilo. */
+    private val PROXIES = listOf(
+        "translate.goog", "translate.google.com", "web.archive.org", "archive.ph", "archive.today", "archive.is",
+        "12ft.io", "proxysite.com", "croxyproxy.com", "hidester.com", "kproxy.com", "piped.video", "yewtu.be",
+        "invidious.io", "inv.nadeko.net", "invidious.nerdvpn.de", "cachedview.nl",
+    ).map { Rule(it, "") }
+
+    private val IP_LITERAL = Regex("^(\\d{1,3}(\\.\\d{1,3}){3}|\\[?[0-9a-f:]+]?)$")
+
+    /** Smije li se stranica (ili okvir/iframe) otvoriti. */
     fun isAllowed(c: Config, url: String): Boolean {
         val uri = Uri.parse(url)
         val scheme = uri.scheme?.lowercase() ?: return false
         if (scheme == "about" || scheme == "data" || scheme == "blob") return true
         if (scheme != "http" && scheme != "https") return false
+        val host = uri.host?.lowercase() ?: return false
+        val anyRules = c.whitelistMode || c.blockRules.isNotEmpty()
+        // golu IP adresu i proxy stranice ne možemo provjeriti po imenu → blokiraj
+        if (anyRules && (IP_LITERAL.matches(host) && host.contains('.') || host.contains(':'))) return false
+        if (anyRules && !c.whitelistMode && PROXIES.any { matches(it, uri) }) return false
         if (c.blockRules.mapNotNull { parse(it) }.any { matches(it, uri) }) return false
         if (c.whitelistMode && c.allowRules.mapNotNull { parse(it) }.none { matches(it, uri) }) return false
         return true

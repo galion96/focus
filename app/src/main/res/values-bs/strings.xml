@@ -68,7 +68,7 @@
     <string name="set_len">Dužina teksta: %1$d rečenica</string>
     <string name="set_wait">Čekanje: %1$s</string>
     <string name="sec_protect">Zaštita</string>
-    <string name="set_block_debug">Blokiraj USB debugging (uključi tek kad je sve namješteno)</string>
+    <string name="set_block_debug">Blokiraj USB debugging (dozvoljen samo dok je otključano)</string>
     <string name="sec_danger">Opasna zona</string>
     <string name="set_deactivate">Deaktiviraj Focus i vrati telefon u normalu</string>
     <string name="deact_title">Deaktivirati Focus?</string>
@@ -150,4 +150,5 @@
     <string name="search_none">Ništa nije pronađeno</string>
     <string name="edit_hint">Strelicama ▲ ▼ promijeni redoslijed</string>
     <string name="edit_done">✓ Gotovo</string>
+    <string name="set_strict_installs">Blokiraj instaliranje i ažuriranje aplikacija (najstrože; dozvoljeno samo dok je otključano)</string>
 </resources>

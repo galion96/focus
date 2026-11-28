@@ -33,8 +33,20 @@ class ShortsGuardService : AccessibilityService() {
 
     private var lastAction = 0L
 
+    // Accessibility servis stalno radi, pa ovdje odmah sakrivamo tek instalirane aplikacije
+    // (prije nego se otvore iz Play trgovine), neovisno o DNS filteru.
+    private val pkgReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: android.content.Intent) {
+            Thread { Policy.apply(applicationContext, force = true) }.start()
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        try {
+            registerReceiver(pkgReceiver, android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED)
+                .apply { addDataScheme("package") })
+        } catch (_: Exception) {}
         // ako je YouTube bio sakriven jer zaštita nije radila, vrati ga
         Thread { Policy.apply(applicationContext) }.start()
     }
@@ -44,9 +56,10 @@ class ShortsGuardService : AccessibilityService() {
         if (!Store.get(this).shortsGuard) return
         val now = System.currentTimeMillis()
         if (now - lastAction < 700) return
-        val root = rootInActiveWindow ?: return
-        if (root.packageName != YT) return
-        if (isShorts(root)) {
+        // gledamo SVE prozore (podijeljeni ekran), ne samo onaj u fokusu
+        val roots = try { windows.mapNotNull { it.root } } catch (_: Exception) { emptyList() } +
+            listOfNotNull(rootInActiveWindow)
+        if (roots.filter { it.packageName == YT }.any { isShorts(it) }) {
             lastAction = now
             Log.i(TAG, "Shorts zatvoren")
             performGlobalAction(GLOBAL_ACTION_BACK)
@@ -64,9 +77,14 @@ class ShortsGuardService : AccessibilityService() {
 
     override fun onInterrupt() {}
 
+    override fun onDestroy() {
+        try { unregisterReceiver(pkgReceiver) } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         // zaštita ugašena: sakrij YouTube dok se ne vrati
-        Thread { Policy.apply(applicationContext) }.start()
+        Thread { Policy.apply(applicationContext, force = true) }.start()
         return super.onUnbind(intent)
     }
 }

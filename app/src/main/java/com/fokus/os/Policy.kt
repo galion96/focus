@@ -18,9 +18,13 @@ import android.view.inputmethod.InputMethodManager
 
 class FokusAdmin : DeviceAdminReceiver()
 
+/** Boot, kraj prozora otključavanja (alarm) i slično: ponovo primijeni pravila. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Thread { Policy.apply(context) }.start()
+        val pending = goAsync()
+        Thread {
+            try { Policy.apply(context.applicationContext, force = true) } finally { pending.finish() }
+        }.start()
     }
 }
 
@@ -80,8 +84,23 @@ object Policy {
     }
 
     /** Ovo se nikad ne sakriva, inače telefon (pozivi, tipkovnica, ažuriranja) prestane raditi. */
+    private fun isSystem(ctx: Context, pkg: String): Boolean = try {
+        @Suppress("DEPRECATION")
+        val ai = ctx.packageManager.getApplicationInfo(pkg, MATCH_HIDDEN)
+        ai.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+    } catch (_: Exception) { false }
+
+    /** Sistemske tipkovnice; samo njih dozvoljavamo dok je zaključano (inače bi "tipkovnica" bila izlaz). */
+    fun systemImes(ctx: Context): List<String> = try {
+        ctx.getSystemService(InputMethodManager::class.java)?.inputMethodList
+            ?.map { it.packageName }?.distinct()?.filter { isSystem(ctx, it) } ?: emptyList()
+    } catch (_: Exception) { emptyList() }
+
     fun neverHide(ctx: Context): Set<String> {
         val pm = ctx.packageManager
+        // Izuzeci (početni ekran, telefon, SMS, tipkovnica) vrijede SAMO za sistemske aplikacije;
+        // inače bi instalirani launcher/tipkovnica/SMS aplikacija zauvijek izbjegli sakrivanje.
+        val dynamic = mutableSetOf<String>()
         val s = mutableSetOf(
             ctx.packageName, "com.android.settings", "com.android.systemui", "com.android.phone",
             "com.samsung.android.incallui", "com.android.server.telecom", "com.android.vending",
@@ -89,12 +108,11 @@ object Policy {
         )
         @Suppress("DEPRECATION")
         pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), MATCH_HIDDEN)
-            .forEach { s.add(it.activityInfo.packageName) }
-        try { ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { s.add(it) } } catch (_: Exception) {}
-        try { Telephony.Sms.getDefaultSmsPackage(ctx)?.let { s.add(it) } } catch (_: Exception) {}
-        try {
-            ctx.getSystemService(InputMethodManager::class.java)?.inputMethodList?.forEach { s.add(it.packageName) }
-        } catch (_: Exception) {}
+            .forEach { dynamic.add(it.activityInfo.packageName) }
+        try { ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage?.let { dynamic.add(it) } } catch (_: Exception) {}
+        try { Telephony.Sms.getDefaultSmsPackage(ctx)?.let { dynamic.add(it) } } catch (_: Exception) {}
+        dynamic.addAll(systemImes(ctx))
+        s.addAll(dynamic.filter { isSystem(ctx, it) })
         return s
     }
 
@@ -123,9 +141,15 @@ object Policy {
         return s
     }
 
+    @Volatile private var lastApply = 0L
+
+    /** Primijeni pravila. Bez force se preskače ako je zadnja primjena bila prije < 3 s (Home se često otvara). */
     @Synchronized
-    fun apply(ctx: Context) {
+    fun apply(ctx: Context, force: Boolean = false) {
         if (!isOwner(ctx)) return
+        val now = System.currentTimeMillis()
+        if (!force && now - lastApply < 3000) return
+        lastApply = now
         val c = Store.get(ctx)
         val dpm = dpm(ctx)
         val admin = admin(ctx)
@@ -153,7 +177,11 @@ object Policy {
                 (p !in launchable && p in bloat) ||
                 (p == ShortsGuardService.YT && ytBlocked))
             try {
-                if (dpm.isApplicationHidden(admin, p) != hide) dpm.setApplicationHidden(admin, p, hide)
+                if (dpm.isApplicationHidden(admin, p) != hide) {
+                    // zapiši PRIJE sakrivanja, da Deaktiviraj uvijek zna šta treba vratiti
+                    if (hide && c.hiddenByUs.add(p)) Store.save(ctx, c)
+                    dpm.setApplicationHidden(admin, p, hide)
+                }
                 if (hide) changed = c.hiddenByUs.add(p) or changed
                 else changed = c.hiddenByUs.remove(p) or changed
             } catch (e: Exception) { Log.w(TAG, "hide $p", e) }
@@ -161,7 +189,13 @@ object Policy {
         if (changed) Store.save(ctx, c)
 
         for (r in LOCK_RESTRICTIONS) setRestriction(ctx, r, c.locked)
-        setRestriction(ctx, UserManager.DISALLOW_DEBUGGING_FEATURES, c.locked && c.blockDebugging)
+        // USB debugging i instaliranje su dozvoljeni samo u prozoru otključavanja
+        setRestriction(ctx, UserManager.DISALLOW_DEBUGGING_FEATURES, c.enforcing && c.blockDebugging)
+        setRestriction(ctx, UserManager.DISALLOW_INSTALL_APPS, c.enforcing && c.strictInstalls)
+        try {
+            dpm.setPermittedInputMethods(admin, if (c.locked) systemImes(ctx) else null)
+        } catch (e: Exception) { Log.w(TAG, "ime", e) }
+        scheduleRelock(ctx, c)
 
         try {
             dpm.setAlwaysOnVpnPackage(admin, if (c.dnsFilter) ctx.packageName else null, false)
@@ -173,6 +207,18 @@ object Policy {
             val i = Intent(ctx, DnsVpnService::class.java)
             if (c.dnsFilter) ctx.startService(i) else ctx.startService(i.setAction(DnsVpnService.ACTION_STOP))
         } catch (e: Exception) { Log.w(TAG, "vpn start", e) }
+    }
+
+    /** Kad istekne prozor otključavanja, ponovo uključi stroga ograničenja (debugging, instalacije). */
+    private fun scheduleRelock(ctx: Context, c: Config) {
+        if (!c.locked || System.currentTimeMillis() >= c.unlockedUntil) return
+        try {
+            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+            val pi = android.app.PendingIntent.getBroadcast(ctx, 1,
+                Intent(ctx, BootReceiver::class.java).setAction("com.fokus.os.RELOCK"),
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+            am.set(android.app.AlarmManager.RTC_WAKEUP, c.unlockedUntil + 2000, pi)
+        } catch (e: Exception) { Log.w(TAG, "relock alarm", e) }
     }
 
     /** True kad je YouTube dozvoljen, blokada Shortsa uključena, a accessibility servis nije aktivan. */
@@ -193,7 +239,8 @@ object Policy {
             for (p in c.hiddenByUs + browserPackages(ctx)) {
                 try { dpm.setApplicationHidden(admin, p, false) } catch (_: Exception) {}
             }
-            for (r in LOCK_RESTRICTIONS + UserManager.DISALLOW_DEBUGGING_FEATURES) setRestriction(ctx, r, false)
+            for (r in LOCK_RESTRICTIONS + UserManager.DISALLOW_DEBUGGING_FEATURES + UserManager.DISALLOW_INSTALL_APPS) setRestriction(ctx, r, false)
+            try { dpm.setPermittedInputMethods(admin, null) } catch (_: Exception) {}
             try { dpm.setAlwaysOnVpnPackage(admin, null, false) } catch (_: Exception) {}
             try { dpm.clearPackagePersistentPreferredActivities(admin, ctx.packageName) } catch (_: Exception) {}
             try { ctx.startService(Intent(ctx, DnsVpnService::class.java).setAction(DnsVpnService.ACTION_STOP)) } catch (_: Exception) {}

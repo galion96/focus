@@ -73,6 +73,9 @@ class BrowserActivity : Activity() {
                 if (req.isForMainFrame) {
                     if (!Rules.isAllowed(cfg, url)) return html(blockedHtml(url))
                 } else {
+                    // iframe/frame se provjerava punim pravilima (whitelist i putanje), ne samo po domeni
+                    val dest = req.requestHeaders?.entries?.firstOrNull { it.key.equals("Sec-Fetch-Dest", true) }?.value
+                    if ((dest == "iframe" || dest == "frame") && !Rules.isAllowed(cfg, url)) return html(blockedHtml(url))
                     val host = req.url.host ?: return null
                     if (Rules.hostBlocked(cfg, host)) return WebResourceResponse("text/plain", "utf-8", "".byteInputStream())
                 }
