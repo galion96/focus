@@ -26,24 +26,24 @@ class SettingsActivity : Activity() {
     /** Vraća true ako je radnja dozvoljena; inače objasni korisniku. */
     private fun loosen(): Boolean {
         if (c().isUnlocked) return true
-        toast("Ovo popušta pravila: prvo otključaj.")
+        toast(getString(R.string.need_unlock))
         return false
     }
 
     private fun render() {
         val c = c()
         val v = vbox(20)
-        v.addView(label("Fokus postavke", 26f, bold = true))
+        v.addView(label(getString(R.string.set_title), 26f, bold = true))
         if (c.isUnlocked) {
             val min = ((c.unlockedUntil - System.currentTimeMillis()) / 60000).coerceAtLeast(0) + 1
-            v.addView(label(if (c.locked) "🔓 Otključano još ~$min min" else "🔓 Nije zaključano", 15f, Col.ACCENT))
+            v.addView(label(if (c.locked) getString(R.string.set_unlocked, min.toInt()) else getString(R.string.set_not_locked), 15f, Col.ACCENT))
         } else {
-            v.addView(label("🔒 Zaključano. Strože možeš uvijek, blaže tek nakon otključavanja.", 15f, Col.MUTED))
-            v.addView(button("Otključaj…") { startActivity(Intent(this, UnlockActivity::class.java)) })
+            v.addView(label(getString(R.string.set_locked), 15f, Col.MUTED))
+            v.addView(button(getString(R.string.set_unlock_btn)) { startActivity(Intent(this, UnlockActivity::class.java)) })
         }
-        if (!Policy.isOwner(this)) v.addView(label("⚠️ Fokus nije vlasnik uređaja, pravila se ne provode.", 14f, Col.RED))
+        if (!Policy.isOwner(this)) v.addView(label(getString(R.string.set_not_owner), 14f, Col.RED))
 
-        section(v, "Aplikacije")
+        section(v, getString(R.string.sec_apps))
         for (a in Policy.launchableApps(this)) {
             v.addView(check(a.label, a.pkg in c.allowedApps) { box, on ->
                 if (on && !loosen()) { box.isChecked = false; return@check }
@@ -52,61 +52,61 @@ class SettingsActivity : Activity() {
             })
         }
 
-        section(v, "Browser")
-        v.addView(check("Whitelist mod (dozvoljene samo stranice s liste)", c.whitelistMode) { box, on ->
+        section(v, getString(R.string.browser))
+        v.addView(check(getString(R.string.set_whitelist), c.whitelistMode) { box, on ->
             if (!on && !loosen()) { box.isChecked = true; return@check }
             c.whitelistMode = on; save(c)
         })
 
-        section(v, "Zabranjeno (${c.blockRules.size})")
+        section(v, getString(R.string.sec_blocked, c.blockRules.size))
         for (p in Rules.PRESETS) {
-            if (!c.blockRules.containsAll(p.rules)) v.addView(button("+ Zabrani: ${p.name}") {
+            if (!c.blockRules.containsAll(p.rules)) v.addView(button(getString(R.string.set_block_pack, getString(p.nameRes))) {
                 p.rules.forEach { if (it !in c.blockRules) c.blockRules.add(it) }; save(c)
             })
         }
         ruleList(v, c.blockRules, removeIsLoosening = true, c)
-        addRow(v, "dodaj zabranu, npr. youtube.com/shorts") { r ->
+        addRow(v, getString(R.string.hint_add_block)) { r ->
             if (r !in c.blockRules) c.blockRules.add(r); save(c)
         }
 
-        section(v, "Dozvoljeno u whitelist modu (${c.allowRules.size})")
+        section(v, getString(R.string.sec_allowed, c.allowRules.size))
         ruleList(v, c.allowRules, removeIsLoosening = false, c)
-        addRow(v, "dodaj dozvoljenu stranicu") { r ->
+        addRow(v, getString(R.string.hint_add_allow)) { r ->
             if (!c.whitelistMode || loosen()) { if (r !in c.allowRules) c.allowRules.add(r); save(c) }
         }
 
-        section(v, "Filter za cijeli telefon")
-        v.addView(check("Blokiraj zabranjene domene i u aplikacijama", c.dnsFilter) { box, on ->
+        section(v, getString(R.string.sec_dns))
+        v.addView(check(getString(R.string.set_dns), c.dnsFilter) { box, on ->
             if (!on && !loosen()) { box.isChecked = true; return@check }
             c.dnsFilter = on; save(c)
         })
 
-        section(v, "Otključavanje")
-        v.addView(stepper("Dužina teksta: ${c.unlockSentences} rečenica", lengths, c.unlockSentences) { nv, harder ->
+        section(v, getString(R.string.sec_unlock))
+        v.addView(stepper(getString(R.string.set_len, c.unlockSentences), lengths, c.unlockSentences) { nv, harder ->
             if (!harder && !loosen()) return@stepper
             c.unlockSentences = nv; save(c)
         })
-        v.addView(stepper("Čekanje: ${formatDelay(c.unlockDelayMin)}", delays, c.unlockDelayMin) { nv, harder ->
+        v.addView(stepper(getString(R.string.set_wait, formatDelay(c.unlockDelayMin)), delays, c.unlockDelayMin) { nv, harder ->
             if (!harder && !loosen()) return@stepper
             c.unlockDelayMin = nv; save(c)
         })
 
-        section(v, "Zaštita")
-        v.addView(check("Blokiraj USB debugging (uključi tek kad je sve namješteno)", c.blockDebugging) { box, on ->
+        section(v, getString(R.string.sec_protect))
+        v.addView(check(getString(R.string.set_block_debug), c.blockDebugging) { box, on ->
             if (!on && !loosen()) { box.isChecked = true; return@check }
             c.blockDebugging = on; save(c)
         })
 
-        section(v, "Opasna zona")
-        v.addView(button("Deaktiviraj Fokus i vrati telefon u normalu") {
+        section(v, getString(R.string.sec_danger))
+        v.addView(button(getString(R.string.set_deactivate)) {
             if (!loosen()) return@button
             AlertDialog.Builder(this)
-                .setTitle("Deaktivirati Fokus?")
-                .setMessage("Sve aplikacije se vraćaju, ograničenja se brišu i Fokus prestaje biti vlasnik uređaja.")
-                .setPositiveButton("Deaktiviraj") { _, _ ->
-                    Policy.deactivate(applicationContext); toast("Fokus je deaktiviran"); finish()
+                .setTitle(R.string.deact_title)
+                .setMessage(R.string.deact_msg)
+                .setPositiveButton(R.string.deact_ok) { _, _ ->
+                    Policy.deactivate(applicationContext); toast(getString(R.string.deact_done)); finish()
                 }
-                .setNegativeButton("Odustani", null).show()
+                .setNegativeButton(R.string.cancel, null).show()
         })
         screen(v)
     }
@@ -134,9 +134,9 @@ class SettingsActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
         row.addView(e, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(button("Dodaj") {
+        row.addView(button(getString(R.string.add)) {
             val r = Rules.normalize(e.text.toString())
-            if (r == null) toast("Neispravna adresa") else onAdd(r)
+            if (r == null) toast(getString(R.string.invalid_address)) else onAdd(r)
         })
         v.addView(row)
     }

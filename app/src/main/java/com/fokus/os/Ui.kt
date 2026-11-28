@@ -56,9 +56,9 @@ fun Activity.screen(content: View) {
 
 fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
-fun formatDelay(min: Int): String = when {
-    min == 0 -> "bez čekanja"
-    min < 60 -> "$min min"
-    min % 1440 == 0 -> "${min / 1440} d"
-    else -> "${min / 60} h"
+fun Context.formatDelay(min: Int): String = when {
+    min == 0 -> getString(R.string.delay_none)
+    min < 60 -> getString(R.string.delay_min, min)
+    min % 1440 == 0 -> getString(R.string.delay_days, min / 1440)
+    else -> getString(R.string.delay_hours, min / 60)
 }

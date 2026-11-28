@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">← Nazad</string>
+    <string name="next">Dalje →</string>
+    <string name="app_unavailable">Aplikacija nije dostupna</string>
+    <string name="yes">da</string>
+    <string name="no">ne</string>
+    <string name="cancel">Odustani</string>
+    <string name="add">Dodaj</string>
+
+    <string name="delay_none">bez čekanja</string>
+
+    <string name="wiz_step">Fokus · korak %1$d / 6</string>
+    <string name="wiz_welcome_title">Dobrodošao u Fokus</string>
+    <string name="wiz_welcome_body">Sada biraš šta tvoj telefon smije. Nakon zaključavanja možeš sve postrožiti kad hoćeš, ali za popuštanje moraš prepisati dugi tekst (i po želji pričekati).</string>
+    <string name="wiz_owner_ok">✅ Fokus upravlja uređajem, pravila će se provoditi.</string>
+    <string name="wiz_owner_missing">⚠️ Fokus još nije vlasnik uređaja, pa pravila neće raditi. Na računaru pokreni:</string>
+    <string name="wiz_owner_accounts">Prije toga ukloni sve račune (Google, Samsung) u Postavke → Računi. Poslije ih možeš vratiti.</string>
+    <string name="wiz_apps_title">Koje aplikacije smiju biti na telefonu?</string>
+    <string name="wiz_apps_body">Sve što nije označeno se sakrije. Browseri (Chrome, Samsung Internet…) se uvijek sakriju, umjesto njih je Fokus browser s tvojim pravilima.</string>
+    <string name="mode_blacklist">Blacklista: sve je dozvoljeno osim zabranjenog</string>
+    <string name="mode_whitelist">Whitelista (napredno): dozvoljene SAMO stranice s liste</string>
+    <string name="wiz_block_packs">Zabrani pakete:</string>
+    <string name="wiz_custom_block">Dodatne zabranjene stranice (jedna po redu, može i putanja npr. youtube.com/shorts):</string>
+    <string name="wiz_custom_allow">Dozvoljene stranice (vrijedi samo u whitelist modu):</string>
+    <string name="hint_example">npr. primjer.com</string>
+    <string name="wiz_dns_title">Filter i za aplikacije</string>
+    <string name="wiz_dns_body">Zabranjene domene se blokiraju u cijelom telefonu, ne samo u browseru. Npr. ako zabraniš facebook.com, ni neka aplikacija neće moći do njega. Pravila s putanjom (youtube.com/shorts) rade samo u browseru.</string>
+    <string name="wiz_dns_check">Uključi filter za cijeli telefon (preporučeno)</string>
+    <string name="wiz_unlock_title">Kako se otključava?</string>
+    <string name="wiz_unlock_body">Za svako popuštanje pravila moraš ručno prepisati tekst (lijepljenje je zabranjeno).</string>
+    <string name="wiz_text_length">Dužina teksta:</string>
+    <string name="len_1">Kratko (1 rečenica)</string>
+    <string name="len_3">Srednje (3 rečenice)</string>
+    <string name="len_6">Dugo (6 rečenica)</string>
+    <string name="len_10">Jako dugo (10 rečenica)</string>
+    <string name="wiz_wait">Čekanje nakon prepisivanja:</string>
+    <string name="wait_0">Bez čekanja</string>
+    <string name="wait_60">1 sat</string>
+    <string name="wait_1440">24 sata</string>
+    <string name="wait_4320">3 dana</string>
+    <string name="wiz_summary">Pregled</string>
+    <string name="sum_apps">Aplikacije: %1$s, Browser</string>
+    <string name="sum_browser_wl">Browser: whitelista (%1$d dozvoljenih)</string>
+    <string name="sum_browser_bl">Browser: blacklista</string>
+    <string name="sum_blocked">Zabranjeno: %1$d pravila</string>
+    <string name="sum_dns">Filter za cijeli telefon: %1$s</string>
+    <string name="sum_unlock">Otključavanje: %1$d rečenica + %2$s</string>
+    <string name="wiz_lock">🔒 Zaključaj i počni</string>
+    <string name="locked_toast">Fokus je zaključan</string>
+
+    <string name="set_title">Fokus postavke</string>
+    <string name="set_unlocked">🔓 Otključano još ~%1$d min</string>
+    <string name="set_not_locked">🔓 Nije zaključano</string>
+    <string name="set_locked">🔒 Zaključano. Strože možeš uvijek, blaže tek nakon otključavanja.</string>
+    <string name="set_unlock_btn">Otključaj…</string>
+    <string name="set_not_owner">⚠️ Fokus nije vlasnik uređaja, pravila se ne provode.</string>
+    <string name="sec_apps">Aplikacije</string>
+    <string name="set_whitelist">Whitelist mod (dozvoljene samo stranice s liste)</string>
+    <string name="sec_blocked">Zabranjeno (%1$d)</string>
+    <string name="set_block_pack">+ Zabrani: %1$s</string>
+    <string name="hint_add_block">dodaj zabranu, npr. youtube.com/shorts</string>
+    <string name="sec_allowed">Dozvoljeno u whitelist modu (%1$d)</string>
+    <string name="hint_add_allow">dodaj dozvoljenu stranicu</string>
+    <string name="sec_dns">Filter za cijeli telefon</string>
+    <string name="set_dns">Blokiraj zabranjene domene i u aplikacijama</string>
+    <string name="sec_unlock">Otključavanje</string>
+    <string name="set_len">Dužina teksta: %1$d rečenica</string>
+    <string name="set_wait">Čekanje: %1$s</string>
+    <string name="sec_protect">Zaštita</string>
+    <string name="set_block_debug">Blokiraj USB debugging (uključi tek kad je sve namješteno)</string>
+    <string name="sec_danger">Opasna zona</string>
+    <string name="set_deactivate">Deaktiviraj Fokus i vrati telefon u normalu</string>
+    <string name="deact_title">Deaktivirati Fokus?</string>
+    <string name="deact_msg">Sve aplikacije se vraćaju, ograničenja se brišu i Fokus prestaje biti vlasnik uređaja.</string>
+    <string name="deact_ok">Deaktiviraj</string>
+    <string name="deact_done">Fokus je deaktiviran</string>
+    <string name="need_unlock">Ovo popušta pravila: prvo otključaj.</string>
+    <string name="invalid_address">Neispravna adresa</string>
+
+    <string name="unlock_title">Otključavanje</string>
+    <string name="unlock_open">🔓 Otključano još ~%1$d min. Sad možeš popuštati pravila u postavkama.</string>
+    <string name="unlock_open_settings">Otvori postavke</string>
+    <string name="unlock_lock_now">🔒 Zaključaj odmah</string>
+    <string name="unlock_pending">⏳ Tekst je prepisan. Otključavanje je dostupno od: %1$s</string>
+    <string name="unlock_pending_body">Ako se predomisliš, otkaži. Za ponovni zahtjev ćeš opet morati prepisati tekst.</string>
+    <string name="unlock_cancel">Otkaži zahtjev</string>
+    <string name="unlock_instr">Ručno prepiši tekst ispod, slovo po slovo (lijepljenje i swipe nisu dozvoljeni, kvačice nisu bitne).</string>
+    <string name="unlock_instr_wait"> Nakon toga čekaš %1$s.</string>
+    <string name="unlock_paste">Lijepljenje nije dozvoljeno, kreni ispočetka.</string>
+    <string name="unlock_error">Greška, ispravi zadnje slovo (%1$d / %2$d)</string>
+    <string-array name="unlock_sentences">
+        <item>Svjesno odlučujem da popuštam pravila koja sam sam postavio kad sam bio miran i odmoran.</item>
+        <item>Ako ovo radim iz dosade, umora ili navike, bolje je da odložim telefon i odem prošetati.</item>
+        <item>Moje vrijeme je ograničeno i svaka minuta koju dam beskonačnom skrolanju ne vraća se nazad.</item>
+        <item>Pravila nisu kazna nego dogovor sa samim sobom koji me štiti od trenutnih poriva.</item>
+        <item>Prije nego nastavim pitam se hoću li za sat vremena biti zadovoljan ovom odlukom.</item>
+        <item>Ljudi oko mene zaslužuju moju pažnju više nego ekran koji je napravljen da je krade.</item>
+        <item>Dobar dan se sastoji od malih odluka, a ova odluka je jedna od njih.</item>
+        <item>Ako mi ova promjena zaista treba za posao ili obavezu, slobodno je napravim i vratim pravila poslije.</item>
+        <item>Nijedna aplikacija nije napravljena da bih ja bio sretniji, nego da bih ostao što duže u njoj.</item>
+        <item>Dosada nije neprijatelj, iz dosade nastaju ideje, odmor i razgovori.</item>
+        <item>Kad sam postavljao ova pravila znao sam tačno zašto to radim i zašto mi je to važno.</item>
+        <item>Večer je za odmor i porodicu, a ne za vijesti, komentare i kratke videe.</item>
+        <item>Mogu se vratiti ovome sutra ujutro kad budem odmoran i kad budem jasnije razmišljao.</item>
+        <item>Telefon je alat koji koristim ja, a ne nešto što koristi mene.</item>
+        <item>Svaki put kad izdržim poriv, sljedeći put je lakše.</item>
+    </string-array>
+
+    <string name="br_hint">Pretraži ili upiši adresu</string>
+    <string name="br_downloading">Preuzimam %1$s</string>
+    <string name="br_download_failed">Preuzimanje nije uspjelo</string>
+    <string name="br_no_app">Nema aplikacije za ovaj link</string>
+    <string name="br_blocked_title">🚫 Fokus je blokirao ovu stranicu</string>
+    <string name="br_blocked_body">Ako ti stvarno treba, promijeni pravila u Fokus postavkama.</string>
+
+    <string name="preset_social">Društvene mreže (Facebook, Instagram, TikTok, X, Reddit…)</string>
+    <string name="preset_youtube">Sav YouTube</string>
+    <string name="preset_news">Portali s vijestima</string>
+    <string name="preset_betting">Kladionice</string>
+    <string name="preset_adult">Sadržaj za odrasle</string>
+    <string name="preset_shopping">Online kupovina (Temu, AliExpress, Shein…)</string>
+</resources>

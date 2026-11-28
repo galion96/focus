@@ -23,14 +23,15 @@ class LauncherActivity : Activity() {
             textSize = 56f; setTextColor(Col.FG)
         })
         root.addView(TextClock(this).apply {
-            format24Hour = "EEEE, d. MMMM"; format12Hour = "EEEE, d. MMMM"
+            val f = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEEdMMMM")
+            format24Hour = f; format12Hour = f
             textSize = 16f; setTextColor(Col.MUTED)
             setPadding(0, 0, 0, dp(28))
         })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(list) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(label("⚙  Fokus", 15f, Col.MUTED).apply {
+        root.addView(label(getString(R.string.settings_link), 15f, Col.MUTED).apply {
             gravity = Gravity.END
             setOnClickListener { startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java)) }
         })
@@ -53,7 +54,7 @@ class LauncherActivity : Activity() {
         val c = Store.get(this)
         val apps = Policy.launchableApps(this).filter { it.pkg in c.allowedApps }
         val items = (apps.map { it.label to { launch(it.pkg) } } +
-            ("Browser" to { startActivity(Intent(this, BrowserActivity::class.java)) }))
+            (getString(R.string.browser) to { startActivity(Intent(this, BrowserActivity::class.java)) }))
             .sortedBy { it.first.lowercase() }
         for ((name, action) in items) {
             list.addView(label(name, 26f).apply {
@@ -65,7 +66,7 @@ class LauncherActivity : Activity() {
 
     private fun launch(pkg: String) {
         val i = packageManager.getLaunchIntentForPackage(pkg)
-        if (i == null) toast("Aplikacija nije dostupna") else startActivity(i)
+        if (i == null) toast(getString(R.string.app_unavailable)) else startActivity(i)
     }
 
     @Deprecated("Deprecated in Java")

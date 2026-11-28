@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fokus</string>
+    <string name="back">← Back</string>
+    <string name="next">Next →</string>
+    <string name="browser">Browser</string>
+    <string name="settings_link">⚙  Fokus</string>
+    <string name="app_unavailable">App not available</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+
+    <string name="delay_none">no waiting</string>
+    <string name="delay_min">%1$d min</string>
+    <string name="delay_hours">%1$d h</string>
+    <string name="delay_days">%1$d d</string>
+
+    <!-- Wizard -->
+    <string name="wiz_step">Fokus · step %1$d / 6</string>
+    <string name="wiz_welcome_title">Welcome to Fokus</string>
+    <string name="wiz_welcome_body">Now you choose what your phone is allowed to do. After locking you can make things stricter at any time, but to loosen them you have to retype a long text (and optionally wait).</string>
+    <string name="wiz_owner_ok">✅ Fokus manages this device, rules will be enforced.</string>
+    <string name="wiz_owner_missing">⚠️ Fokus is not the device owner yet, so rules won\'t work. On your computer run:</string>
+    <string name="wiz_owner_accounts">Before that, remove all accounts (Google, Samsung) in Settings → Accounts. You can add them back afterwards.</string>
+    <string name="wiz_apps_title">Which apps are allowed on the phone?</string>
+    <string name="wiz_apps_body">Everything unchecked gets hidden. Browsers (Chrome, Samsung Internet…) are always hidden: the Fokus browser with your rules replaces them.</string>
+    <string name="mode_blacklist">Blacklist: everything is allowed except what\'s blocked</string>
+    <string name="mode_whitelist">Whitelist (advanced): ONLY sites on the list are allowed</string>
+    <string name="wiz_block_packs">Block packs:</string>
+    <string name="wiz_custom_block">Extra blocked sites (one per line, paths work too, e.g. youtube.com/shorts):</string>
+    <string name="wiz_custom_allow">Allowed sites (only used in whitelist mode):</string>
+    <string name="hint_example">e.g. example.com</string>
+    <string name="wiz_dns_title">Filter for apps too</string>
+    <string name="wiz_dns_body">Blocked domains are blocked across the whole phone, not just in the browser. E.g. if you block facebook.com, no app can reach it either. Rules with a path (youtube.com/shorts) only work in the browser.</string>
+    <string name="wiz_dns_check">Enable the phone-wide filter (recommended)</string>
+    <string name="wiz_unlock_title">How do you unlock?</string>
+    <string name="wiz_unlock_body">To loosen any rule you have to retype a text by hand (pasting is blocked).</string>
+    <string name="wiz_text_length">Text length:</string>
+    <string name="len_1">Short (1 sentence)</string>
+    <string name="len_3">Medium (3 sentences)</string>
+    <string name="len_6">Long (6 sentences)</string>
+    <string name="len_10">Very long (10 sentences)</string>
+    <string name="wiz_wait">Waiting after retyping:</string>
+    <string name="wait_0">No waiting</string>
+    <string name="wait_60">1 hour</string>
+    <string name="wait_1440">24 hours</string>
+    <string name="wait_4320">3 days</string>
+    <string name="wiz_summary">Summary</string>
+    <string name="sum_apps">Apps: %1$s, Browser</string>
+    <string name="sum_browser_wl">Browser: whitelist (%1$d allowed)</string>
+    <string name="sum_browser_bl">Browser: blacklist</string>
+    <string name="sum_blocked">Blocked: %1$d rules</string>
+    <string name="sum_dns">Phone-wide filter: %1$s</string>
+    <string name="sum_unlock">Unlocking: %1$d sentences + %2$s</string>
+    <string name="wiz_lock">🔒 Lock and start</string>
+    <string name="locked_toast">Fokus is locked</string>
+
+    <!-- Settings -->
+    <string name="set_title">Fokus settings</string>
+    <string name="set_unlocked">🔓 Unlocked for ~%1$d more min</string>
+    <string name="set_not_locked">🔓 Not locked</string>
+    <string name="set_locked">🔒 Locked. Stricter is always allowed, looser only after unlocking.</string>
+    <string name="set_unlock_btn">Unlock…</string>
+    <string name="set_not_owner">⚠️ Fokus is not the device owner, rules are not enforced.</string>
+    <string name="sec_apps">Apps</string>
+    <string name="set_whitelist">Whitelist mode (only sites on the list are allowed)</string>
+    <string name="sec_blocked">Blocked (%1$d)</string>
+    <string name="set_block_pack">+ Block: %1$s</string>
+    <string name="hint_add_block">add a block, e.g. youtube.com/shorts</string>
+    <string name="sec_allowed">Allowed in whitelist mode (%1$d)</string>
+    <string name="hint_add_allow">add an allowed site</string>
+    <string name="sec_dns">Phone-wide filter</string>
+    <string name="set_dns">Block blocked domains in apps too</string>
+    <string name="sec_unlock">Unlocking</string>
+    <string name="set_len">Text length: %1$d sentences</string>
+    <string name="set_wait">Waiting: %1$s</string>
+    <string name="sec_protect">Protection</string>
+    <string name="set_block_debug">Block USB debugging (turn on only when everything is set up)</string>
+    <string name="sec_danger">Danger zone</string>
+    <string name="set_deactivate">Deactivate Fokus and restore the phone</string>
+    <string name="deact_title">Deactivate Fokus?</string>
+    <string name="deact_msg">All apps come back, restrictions are removed and Fokus stops being the device owner.</string>
+    <string name="deact_ok">Deactivate</string>
+    <string name="deact_done">Fokus has been deactivated</string>
+    <string name="need_unlock">This loosens the rules: unlock first.</string>
+    <string name="invalid_address">Invalid address</string>
+
+    <!-- Unlock -->
+    <string name="unlock_title">Unlocking</string>
+    <string name="unlock_open">🔓 Unlocked for ~%1$d more min. You can now loosen rules in settings.</string>
+    <string name="unlock_open_settings">Open settings</string>
+    <string name="unlock_lock_now">🔒 Lock now</string>
+    <string name="unlock_pending">⏳ Text retyped. Unlocking available from: %1$s</string>
+    <string name="unlock_pending_body">If you change your mind, cancel. A new request means retyping the text again.</string>
+    <string name="unlock_cancel">Cancel request</string>
+    <string name="unlock_instr">Retype the text below by hand, letter by letter (pasting and swipe typing are not allowed, accents don\'t matter).</string>
+    <string name="unlock_instr_wait"> After that you wait %1$s.</string>
+    <string name="unlock_paste">Pasting is not allowed, start over.</string>
+    <string name="unlock_progress">%1$d / %2$d</string>
+    <string name="unlock_error">Mistake, fix the last letter (%1$d / %2$d)</string>
+    <string-array name="unlock_sentences">
+        <item>I am consciously choosing to loosen rules that I set myself when I was calm and rested.</item>
+        <item>If I am doing this out of boredom, tiredness or habit, it is better to put the phone down and go for a walk.</item>
+        <item>My time is limited and every minute I give to endless scrolling never comes back.</item>
+        <item>Rules are not a punishment but an agreement with myself that protects me from momentary urges.</item>
+        <item>Before I continue I ask myself whether I will be happy with this decision an hour from now.</item>
+        <item>The people around me deserve my attention more than a screen that was built to steal it.</item>
+        <item>A good day is made of small decisions, and this decision is one of them.</item>
+        <item>If I really need this change for work or an obligation, I can make it and restore the rules afterwards.</item>
+        <item>No app was built to make me happier, only to keep me inside it for as long as possible.</item>
+        <item>Boredom is not the enemy, ideas, rest and conversations are born from boredom.</item>
+        <item>When I set these rules I knew exactly why I was doing it and why it matters to me.</item>
+        <item>The evening is for rest and family, not for news, comments and short videos.</item>
+        <item>I can come back to this tomorrow morning when I am rested and thinking more clearly.</item>
+        <item>The phone is a tool that I use, not something that uses me.</item>
+        <item>Every time I resist an urge, the next time gets easier.</item>
+    </string-array>
+
+    <!-- Browser -->
+    <string name="br_hint">Search or type an address</string>
+    <string name="br_downloading">Downloading %1$s</string>
+    <string name="br_download_failed">Download failed</string>
+    <string name="br_no_app">No app for this link</string>
+    <string name="br_blocked_title">🚫 Fokus blocked this page</string>
+    <string name="br_blocked_body">If you really need it, change the rules in Fokus settings.</string>
+
+    <!-- Presets -->
+    <string name="preset_social">Social media (Facebook, Instagram, TikTok, X, Reddit…)</string>
+    <string name="preset_shorts">YouTube Shorts</string>
+    <string name="preset_youtube">All of YouTube</string>
+    <string name="preset_news">News portals</string>
+    <string name="preset_betting">Betting sites</string>
+    <string name="preset_adult">Adult content</string>
+    <string name="preset_shopping">Online shopping (Temu, AliExpress, Shein…)</string>
+</resources>

@@ -4,31 +4,31 @@ import android.net.Uri
 
 data class Rule(val host: String, val path: String)
 
-data class Preset(val name: String, val rules: List<String>)
+data class Preset(val nameRes: Int, val rules: List<String>)
 
 object Rules {
     val PRESETS = listOf(
-        Preset("Društvene mreže (Facebook, Instagram, TikTok, X, Reddit…)", listOf(
+        Preset(R.string.preset_social, listOf(
             "facebook.com", "fb.com", "fb.watch", "messenger.com", "instagram.com", "cdninstagram.com",
             "threads.net", "tiktok.com", "tiktokv.com", "tiktokcdn.com", "twitter.com", "x.com",
             "snapchat.com", "reddit.com", "pinterest.com", "9gag.com",
         )),
-        Preset("YouTube Shorts", listOf("youtube.com/shorts")),
-        Preset("Sav YouTube", listOf("youtube.com", "youtu.be", "googlevideo.com", "youtube-nocookie.com")),
-        Preset("Portali s vijestima", listOf(
+        Preset(R.string.preset_shorts, listOf("youtube.com/shorts")),
+        Preset(R.string.preset_youtube, listOf("youtube.com", "youtu.be", "googlevideo.com", "youtube-nocookie.com")),
+        Preset(R.string.preset_news, listOf(
             "index.hr", "jutarnji.hr", "vecernji.hr", "24sata.hr", "net.hr", "dnevnik.hr", "rtl.hr",
             "klix.ba", "avaz.ba", "n1info.ba", "n1info.hr", "bljesak.info", "dnevno.hr", "telegram.hr",
         )),
-        Preset("Kladionice", listOf(
+        Preset(R.string.preset_betting, listOf(
             "mozzartbet.com", "mozzartbet.ba", "meridianbet.ba", "meridianbet.com", "admiralbet.ba",
             "wwin.com", "premier-kladionica.com", "germaniasport.hr", "supersport.hr", "bet365.com",
             "pinnacle.com", "1xbet.com", "stake.com",
         )),
-        Preset("Sadržaj za odrasle", listOf(
+        Preset(R.string.preset_adult, listOf(
             "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com", "youporn.com",
             "onlyfans.com", "chaturbate.com", "stripchat.com", "spankbang.com",
         )),
-        Preset("Online kupovina (Temu, AliExpress, Shein…)", listOf(
+        Preset(R.string.preset_shopping, listOf(
             "temu.com", "aliexpress.com", "shein.com", "wish.com", "olx.ba", "njuskalo.hr",
         )),
     )

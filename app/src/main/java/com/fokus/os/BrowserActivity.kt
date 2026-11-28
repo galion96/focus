@@ -36,7 +36,7 @@ class BrowserActivity : Activity() {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Col.BG) }
         bar = EditText(this).apply {
-            setSingleLine(); setTextColor(Col.FG); setHintTextColor(Col.MUTED); hint = "Pretraži ili upiši adresu"
+            setSingleLine(); setTextColor(Col.FG); setHintTextColor(Col.MUTED); hint = getString(R.string.br_hint)
             imeOptions = EditorInfo.IME_ACTION_GO
             setSelectAllOnFocus(true)
             setOnEditorActionListener { _, _, _ -> go(text.toString()); true }
@@ -105,8 +105,8 @@ class BrowserActivity : Activity() {
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
                 getSystemService(DownloadManager::class.java).enqueue(r)
-                toast("Preuzimam $name")
-            } catch (e: Exception) { toast("Preuzimanje nije uspjelo") }
+                toast(getString(R.string.br_downloading, name))
+            } catch (e: Exception) { toast(getString(R.string.br_download_failed)) }
         }
 
         val start = intent?.dataString
@@ -142,7 +142,7 @@ class BrowserActivity : Activity() {
             return true
         }
         if (scheme == "market") return true
-        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (_: Exception) { toast("Nema aplikacije za ovaj link") }
+        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (_: Exception) { toast(getString(R.string.br_no_app)) }
         return true
     }
 
@@ -161,8 +161,8 @@ class BrowserActivity : Activity() {
         return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
             <style>body{background:#101010;color:#ededed;font-family:sans-serif;padding:48px 24px}
             h1{font-size:26px}p{color:#8a8a8a;word-break:break-all}</style></head>
-            <body><h1>🚫 Fokus je blokirao ovu stranicu</h1><p>$safe</p>
-            <p>Ako ti stvarno treba, promijeni pravila u Fokus postavkama.</p></body></html>"""
+            <body><h1>${getString(R.string.br_blocked_title)}</h1><p>$safe</p>
+            <p>${getString(R.string.br_blocked_body)}</p></body></html>"""
     }
 
     @Deprecated("Deprecated in Java")

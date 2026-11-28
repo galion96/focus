@@ -21,23 +21,6 @@ class UnlockActivity : Activity() {
         const val WINDOW_MS = 15 * 60 * 1000L          // koliko dugo traje otključano stanje
         const val CLAIM_MS = 24 * 60 * 60 * 1000L      // koliko dugo nakon čekanja možeš preuzeti otključavanje
 
-        private val SENTENCES = listOf(
-            "Svjesno odlučujem da popuštam pravila koja sam sam postavio kad sam bio miran i odmoran.",
-            "Ako ovo radim iz dosade, umora ili navike, bolje je da odložim telefon i odem prošetati.",
-            "Moje vrijeme je ograničeno i svaka minuta koju dam beskonačnom skrolanju ne vraća se nazad.",
-            "Pravila nisu kazna nego dogovor sa samim sobom koji me štiti od trenutnih poriva.",
-            "Prije nego nastavim pitam se hoću li za sat vremena biti zadovoljan ovom odlukom.",
-            "Ljudi oko mene zaslužuju moju pažnju više nego ekran koji je napravljen da je krade.",
-            "Dobar dan se sastoji od malih odluka, a ova odluka je jedna od njih.",
-            "Ako mi ova promjena zaista treba za posao ili obavezu, slobodno je napravim i vratim pravila poslije.",
-            "Nijedna aplikacija nije napravljena da bih ja bio sretniji, nego da bih ostao što duže u njoj.",
-            "Dosada nije neprijatelj, iz dosade nastaju ideje, odmor i razgovori.",
-            "Kad sam postavljao ova pravila znao sam tačno zašto to radim i zašto mi je to važno.",
-            "Večer je za odmor i porodicu, a ne za vijesti, komentare i kratke videe.",
-            "Mogu se vratiti ovome sutra ujutro kad budem odmoran i kad budem jasnije razmišljao.",
-            "Telefon je alat koji koristim ja, a ne nešto što koristi mene.",
-            "Svaki put kad izdržim poriv, sljedeći put je lakše.",
-        )
     }
 
     private lateinit var target: String
@@ -52,22 +35,22 @@ class UnlockActivity : Activity() {
         val c = Store.get(this)
         val now = System.currentTimeMillis()
         val v = vbox(24)
-        v.addView(label("Otključavanje", 26f, bold = true))
+        v.addView(label(getString(R.string.unlock_title), 26f, bold = true))
 
         when {
             c.isUnlocked -> {
                 val min = ((c.unlockedUntil - now) / 60000).coerceAtLeast(0) + 1
-                v.addView(label("🔓 Otključano još ~$min min. Sad možeš popuštati pravila u postavkama.", 16f, Col.ACCENT))
-                v.addView(button("Otvori postavke") { openSettings() })
-                v.addView(button("🔒 Zaključaj odmah") {
+                v.addView(label(getString(R.string.unlock_open, min.toInt()), 16f, Col.ACCENT))
+                v.addView(button(getString(R.string.unlock_open_settings)) { openSettings() })
+                v.addView(button(getString(R.string.unlock_lock_now)) {
                     c.unlockedUntil = 0; Store.save(this, c); render()
                 })
             }
             c.unlockReadyAt > 0 && now < c.unlockReadyAt -> {
-                val at = SimpleDateFormat("EEE HH:mm", Locale("hr")).format(Date(c.unlockReadyAt))
-                v.addView(label("⏳ Tekst je prepisan. Otključavanje je dostupno od: $at", 17f))
-                v.addView(label("Ako se predomisliš, otkaži. Za ponovni zahtjev ćeš opet morati prepisati tekst.", 14f, Col.MUTED))
-                v.addView(button("Otkaži zahtjev") {
+                val at = SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(Date(c.unlockReadyAt))
+                v.addView(label(getString(R.string.unlock_pending, at), 17f))
+                v.addView(label(getString(R.string.unlock_pending_body), 14f, Col.MUTED))
+                v.addView(button(getString(R.string.unlock_cancel)) {
                     c.unlockReadyAt = 0; Store.save(this, c); render()
                 })
             }
@@ -86,11 +69,12 @@ class UnlockActivity : Activity() {
     }
 
     private fun typing(v: android.widget.LinearLayout, c: Config) {
-        target = SENTENCES.shuffled().take(c.unlockSentences.coerceIn(1, SENTENCES.size)).joinToString(" ")
-        v.addView(label("Ručno prepiši tekst ispod, slovo po slovo (lijepljenje i swipe nisu dozvoljeni, kvačice nisu bitne)." +
-            (if (c.unlockDelayMin > 0) " Nakon toga čekaš ${formatDelay(c.unlockDelayMin)}." else ""), 14f, Col.MUTED))
+        val sentences = resources.getStringArray(R.array.unlock_sentences).toList()
+        target = sentences.shuffled().take(c.unlockSentences.coerceIn(1, sentences.size)).joinToString(" ")
+        v.addView(label(getString(R.string.unlock_instr) +
+            (if (c.unlockDelayMin > 0) getString(R.string.unlock_instr_wait, formatDelay(c.unlockDelayMin)) else ""), 14f, Col.MUTED))
         v.addView(label(target, 18f).apply { setTextIsSelectable(false); setPadding(0, dp(12), 0, dp(12)) })
-        val status = label("0 / ${target.length}", 14f, Col.MUTED)
+        val status = label(getString(R.string.unlock_progress, 0, target.length), 14f, Col.MUTED)
         val input = EditText(this).apply {
             setTextColor(Col.FG)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
@@ -118,7 +102,7 @@ class UnlockActivity : Activity() {
                 if (guard) return
                 if (pasted) {
                     pasted = false; guard = true; input.setText(""); guard = false
-                    toast("Lijepljenje nije dozvoljeno, kreni ispočetka.")
+                    toast(getString(R.string.unlock_paste))
                     return
                 }
                 check(s.toString(), status, c)
@@ -137,9 +121,9 @@ class UnlockActivity : Activity() {
         val t = norm(typed); val goal = norm(target)
         if (t.trimEnd() == goal.trimEnd()) { success(c); return }
         if (goal.startsWith(t)) {
-            status.text = "${t.length} / ${goal.length}"; status.setTextColor(Col.MUTED)
+            status.text = getString(R.string.unlock_progress, t.length, goal.length); status.setTextColor(Col.MUTED)
         } else {
-            status.text = "Greška, ispravi zadnje slovo (${t.length} / ${goal.length})"; status.setTextColor(Col.RED)
+            status.text = getString(R.string.unlock_error, t.length, goal.length); status.setTextColor(Col.RED)
         }
     }
 
