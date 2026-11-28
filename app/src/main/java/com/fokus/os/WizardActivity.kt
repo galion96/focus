@@ -86,6 +86,8 @@ class WizardActivity : Activity() {
         Rules.PRESETS.forEachIndexed { i, p ->
             v.addView(check(getString(p.nameRes), i in presetOn) { _, on -> if (on) presetOn.add(i) else presetOn.remove(i) })
         }
+        v.addView(check(getString(R.string.guard_check), draft.shortsGuard) { _, on -> draft.shortsGuard = on })
+        v.addView(label(getString(R.string.guard_body), 13f, Col.MUTED).apply { setPadding(dp(40), 0, 0, dp(10)) })
         v.addView(label(getString(R.string.wiz_custom_block), 14f, Col.MUTED))
         val eb = multi(customBlock); v.addView(eb)
         v.addView(label(getString(R.string.wiz_custom_allow), 14f, Col.MUTED))

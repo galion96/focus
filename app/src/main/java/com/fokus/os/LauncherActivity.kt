@@ -52,10 +52,19 @@ class LauncherActivity : Activity() {
     private fun render() {
         list.removeAllViews()
         val c = Store.get(this)
-        val apps = Policy.launchableApps(this).filter { it.pkg in c.allowedApps }
+        val apps = Policy.launchableApps(this)
+            .filter { it.pkg in c.allowedApps && packageManager.getLaunchIntentForPackage(it.pkg) != null }
         val items = (apps.map { it.label to { launch(it.pkg) } } +
             (getString(R.string.browser) to { startActivity(Intent(this, BrowserActivity::class.java)) }))
             .sortedBy { it.first.lowercase() }
+        if (Policy.youtubeNeedsGuard(this, c)) {
+            list.addView(label(getString(R.string.guard_launcher_warning), 15f, Col.RED).apply {
+                setPadding(0, 0, 0, dp(14))
+                setOnClickListener {
+                    try { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
+                }
+            })
+        }
         for ((name, action) in items) {
             list.addView(label(name, 26f).apply {
                 setPadding(0, dp(10), 0, dp(10))

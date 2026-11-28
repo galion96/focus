@@ -132,11 +132,14 @@ object Policy {
         val launchable = launchableApps(ctx).map { it.pkg }.toSet()
         val bloat = Bloat.enabledPackages(c).filter { Bloat.isInstalled(ctx, it) }.toSet()
         val candidates = launchable + browsers + bloat + c.hiddenByUs
+        // YouTube je dozvoljen samo dok radi zaštita od Shortsa (ako je uključena)
+        val ytBlocked = youtubeNeedsGuard(ctx, c)
         var changed = false
         for (p in candidates) {
             val hide = p !in keep && (p in browsers ||
                 (p in launchable && p !in c.allowedApps) ||
-                (p !in launchable && p in bloat))
+                (p !in launchable && p in bloat) ||
+                (p == ShortsGuardService.YT && ytBlocked))
             try {
                 if (dpm.isApplicationHidden(admin, p) != hide) dpm.setApplicationHidden(admin, p, hide)
                 if (hide) changed = c.hiddenByUs.add(p) or changed
@@ -159,6 +162,10 @@ object Policy {
             if (c.dnsFilter) ctx.startService(i) else ctx.startService(i.setAction(DnsVpnService.ACTION_STOP))
         } catch (e: Exception) { Log.w(TAG, "vpn start", e) }
     }
+
+    /** True kad je YouTube dozvoljen, blokada Shortsa uključena, a accessibility servis nije aktivan. */
+    fun youtubeNeedsGuard(ctx: Context, c: Config): Boolean =
+        c.shortsGuard && ShortsGuardService.YT in c.allowedApps && !ShortsGuardService.isEnabled(ctx)
 
     private fun setRestriction(ctx: Context, r: String, on: Boolean) {
         try {

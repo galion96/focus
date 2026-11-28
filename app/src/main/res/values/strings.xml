@@ -149,4 +149,15 @@
     <string name="bloat_preinstalled_desc">OneDrive, Office, LinkedIn, Netflix activation</string>
     <string name="bloat_google">Google extras (de-Google)</string>
     <string name="bloat_google_desc">Google app and Assistant, Duo/Meet, Feedback, Google Wellbeing, telemetry. Play Store and Play Services stay.</string>
+
+    <!-- Shorts guard -->
+    <string name="guard_service_name">Fokus Shorts guard</string>
+    <string name="guard_service_desc">Closes YouTube Shorts in the YouTube app as soon as they open. If you turn this off, Fokus hides YouTube until it is back on.</string>
+    <string name="guard_check">Block Shorts in the YouTube app too</string>
+    <string name="guard_body">Needs Accessibility turned on once for "Fokus Shorts guard". If it gets turned off, YouTube is hidden until it is back on.</string>
+    <string name="guard_status_on">✅ Shorts guard is active</string>
+    <string name="guard_status_off">⚠️ Shorts guard is off, so YouTube is hidden. Turn on "Fokus Shorts guard" in Accessibility.</string>
+    <string name="guard_enable_btn">Open Accessibility settings</string>
+    <string name="guard_launcher_warning">YouTube is hidden until you turn on "Fokus Shorts guard" in Accessibility. Tap here.</string>
+    <string name="guard_blocked">Shorts blocked by Fokus</string>
 </resources>

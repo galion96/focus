@@ -58,6 +58,17 @@ class SettingsActivity : Activity() {
             c.whitelistMode = on; save(c)
         })
 
+        v.addView(check(getString(R.string.guard_check), c.shortsGuard) { box, on ->
+            if (!on && !loosen()) { box.isChecked = true; return@check }
+            c.shortsGuard = on; save(c)
+        })
+        if (c.shortsGuard) {
+            val ok = ShortsGuardService.isEnabled(this)
+            v.addView(label(getString(if (ok) R.string.guard_status_on else R.string.guard_status_off), 13f,
+                if (ok) Col.ACCENT else Col.RED).apply { setPadding(dp(40), 0, 0, dp(4)) })
+            if (!ok) v.addView(button(getString(R.string.guard_enable_btn)) { openAccessibility() })
+        }
+
         section(v, getString(R.string.sec_blocked, c.blockRules.size))
         for (p in Rules.PRESETS) {
             if (!c.blockRules.containsAll(p.rules)) v.addView(button(getString(R.string.set_block_pack, getString(p.nameRes))) {
@@ -113,6 +124,10 @@ class SettingsActivity : Activity() {
                 .setNegativeButton(R.string.cancel, null).show()
         })
         screen(v, keepScroll = true)
+    }
+
+    private fun openAccessibility() {
+        try { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Exception) {}
     }
 
     private fun section(v: LinearLayout, title: String) {

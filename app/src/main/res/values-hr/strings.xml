@@ -135,4 +135,14 @@
     <string name="bloat_preinstalled_desc">OneDrive, Office, LinkedIn, Netflix aktivacija</string>
     <string name="bloat_google">Google dodaci (de-Google)</string>
     <string name="bloat_google_desc">Google aplikacija i Asistent, Duo/Meet, Feedback, Google Wellbeing, telemetrija. Play trgovina i Play servisi ostaju.</string>
+
+    <string name="guard_service_name">Fokus zaštita od Shortsa</string>
+    <string name="guard_service_desc">Zatvara YouTube Shorts u YouTube aplikaciji čim se otvori. Ako ovo isključiš, Fokus sakrije YouTube dok se ne uključi ponovo.</string>
+    <string name="guard_check">Blokiraj Shorts i u YouTube aplikaciji</string>
+    <string name="guard_body">Treba jednom uključiti Pristupačnost za "Fokus zaštita od Shortsa". Ako se isključi, YouTube se sakrije dok se ne vrati.</string>
+    <string name="guard_status_on">✅ Zaštita od Shortsa radi</string>
+    <string name="guard_status_off">⚠️ Zaštita od Shortsa je isključena, pa je YouTube sakriven. Uključi "Fokus zaštita od Shortsa" u Pristupačnosti.</string>
+    <string name="guard_enable_btn">Otvori postavke Pristupačnosti</string>
+    <string name="guard_launcher_warning">YouTube je sakriven dok ne uključiš "Fokus zaštita od Shortsa" u Pristupačnosti. Tapni ovdje.</string>
+    <string name="guard_blocked">Fokus je blokirao Shorts</string>
 </resources>

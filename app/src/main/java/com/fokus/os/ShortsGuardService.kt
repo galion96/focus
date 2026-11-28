@@ -1,0 +1,72 @@
+package com.fokus.os
+
+import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
+import android.provider.Settings
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
+
+/**
+ * Prepoznaje Shorts u YouTube aplikaciji i odmah ga zatvara (tipka Nazad).
+ * Prepoznavanje ide preko ID-eva elemenata Shorts playera; ako YouTube promijeni izgled,
+ * dovoljno je dopuniti listu SHORTS_IDS.
+ */
+class ShortsGuardService : AccessibilityService() {
+    companion object {
+        const val YT = "com.google.android.youtube"
+        private const val TAG = "FokusGuard"
+        private val SHORTS_IDS = listOf(
+            "reel_recycler", "reel_player_page_container", "reel_watch_player",
+            "reel_watch_fragment_root", "shorts_container", "reel_player_overlay_container",
+        ).map { "$YT:id/$it" }
+
+        fun isEnabled(ctx: Context): Boolean {
+            val me = ComponentName(ctx, ShortsGuardService::class.java).flattenToString()
+            val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+            return list.split(':').any { it.equals(me, ignoreCase = true) ||
+                it.equals("${ctx.packageName}/.ShortsGuardService", ignoreCase = true) }
+        }
+    }
+
+    private var lastAction = 0L
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        // ako je YouTube bio sakriven jer zaštita nije radila, vrati ga
+        Thread { Policy.apply(applicationContext) }.start()
+    }
+
+    override fun onAccessibilityEvent(e: AccessibilityEvent?) {
+        if (e?.packageName != YT) return
+        if (!Store.get(this).shortsGuard) return
+        val now = System.currentTimeMillis()
+        if (now - lastAction < 700) return
+        val root = rootInActiveWindow ?: return
+        if (root.packageName != YT) return
+        if (isShorts(root)) {
+            lastAction = now
+            Log.i(TAG, "Shorts zatvoren")
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            Toast.makeText(this, R.string.guard_blocked, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun isShorts(root: AccessibilityNodeInfo): Boolean {
+        for (id in SHORTS_IDS) {
+            val found = try { root.findAccessibilityNodeInfosByViewId(id) } catch (_: Exception) { null }
+            if (found != null && found.any { it.isVisibleToUser }) return true
+        }
+        return false
+    }
+
+    override fun onInterrupt() {}
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        // zaštita ugašena: sakrij YouTube dok se ne vrati
+        Thread { Policy.apply(applicationContext) }.start()
+        return super.onUnbind(intent)
+    }
+}
