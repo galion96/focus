@@ -4,6 +4,7 @@ import android.content.Context
 
 /**
  * Pozadinske aplikacije koje troše bateriju / šalju podatke, a nisu potrebne za rad telefona.
+ * NE dodavati com.sec.android.diagmonagent: sistem ga stalno pokreće, pa se sakriven ruši u petlji ("keeps stopping").
  * Lista je namjerno konzervativna: ništa što trebaju pozivi, kamera, Knox, Samsung račun ili ažuriranja.
  * "Sakrivena" aplikacija se uopće ne pokreće; Deaktiviraj sve vraća.
  */
@@ -12,7 +13,7 @@ data class BloatGroup(val id: String, val nameRes: Int, val descRes: Int, val pa
 object Bloat {
     val GROUPS = listOf(
         BloatGroup("samsung_telemetry", R.string.bloat_samsung, R.string.bloat_samsung_desc, listOf(
-            "com.sec.android.diagmonagent", "com.samsung.android.dqagent", "com.samsung.android.rubin.app",
+            "com.samsung.android.dqagent", "com.samsung.android.rubin.app",
             "com.samsung.android.ipsgeofence", "com.samsung.android.app.spage", "com.samsung.android.voc",
             "com.samsung.android.app.tips", "com.samsung.android.mateagent", "com.samsung.android.tvplus",
             "com.samsung.android.service.peoplestripe", "com.samsung.android.app.watchmanagerstub",
