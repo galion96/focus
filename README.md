@@ -1,42 +1,85 @@
 # Focus
 
-Minimalistički, zaključani Android: početni ekran s odabranim aplikacijama, browser s pravilima,
-DNS filter za cijeli telefon. Postrožiti se može uvijek, a za popuštanje treba prepisati tekst (i po želji čekati).
+**A self-control "OS" for Android — without flashing a ROM.**
 
-## Build
-```
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-./gradlew assembleDebug        # -> app/build/outputs/apk/debug/app-debug.apk
-```
+Focus turns an ordinary Android phone into a calm, locked-down tool. You decide once, while calm, what the phone is allowed to do.
+Afterwards, making things **stricter is instant**, but **loosening them is hard**: you must retype a long text by hand
+(no pasting) and, optionally, wait hours or days.
 
-## Instalacija na telefon
-1. Postavke → O telefonu → Informacije o softveru → 7× tapni "Broj izrade" (uključuje opcije za programere).
-2. Opcije za programere → USB debugging ON. Spoji kabl, na telefonu potvrdi "Allow".
-3. Postavke → Računi i sigurnosna kopija → Upravljanje računima → ukloni SVE račune (Samsung, Google…).
-   (Device owner se ne može postaviti dok postoji ijedan račun. Poslije ih vratiš.)
-4. Na Macu:
+It runs as a **Device Owner** app, so it can actually enforce rules (hide apps, block factory reset, lock VPN settings),
+not just nag you like a normal screen-time app.
+
+| Wizard | Home | Shorts blocked | Unlock |
+|---|---|---|---|
+| ![](screenshots/02_carobnjak_browser_pravila.png) | ![](screenshots/04_pocetni_ekran.png) | ![](screenshots/06_shorts_blokiran.png) | ![](screenshots/08_otkljucavanje_prepisivanje.png) |
+
+Demo video: [`screenshots/demo.mp4`](screenshots/demo.mp4)
+
+## Features
+
+- **Setup wizard**: pick allowed apps, browser rules, phone-wide filter, unlock difficulty.
+- **Minimal text launcher**: search, pages (swipe), long-press to reorder.
+- **Built-in browser with rules**: block whole sites or just paths (`youtube.com/shorts`), or whitelist-only mode.
+  Catches single-page-app navigation (tapping "Shorts" inside YouTube), iframes, raw IPs, and proxy/translate/archive sites.
+  All other browsers are hidden.
+- **Phone-wide DNS filter**: a local, DNS-only always-on VPN. Blocked domains don't resolve in any app.
+  With the *adult content* pack on, DNS goes through Cloudflare for Families (1.1.1.3).
+- **YouTube Shorts blocker for the YouTube app**: an accessibility service closes Shorts as soon as they open
+  (split-screen included). If the service is turned off, YouTube gets hidden.
+- **Battery & privacy**: hides preinstalled background apps (Samsung telemetry, Bixby, hidden Facebook services, game/AR extras…).
+- **Retype-to-unlock**: N random sentences, paste/swipe rejected, optional delay (1h–7d), then a 15-minute window.
+  USB debugging and (optionally) app installs are only allowed inside that window.
+- **Hard to escape**: factory reset, safe mode, date/time, VPN, private DNS, unknown sources and third-party keyboards
+  are locked while Focus is locked.
+- **Deactivate** restores the phone completely.
+- English, plus Croatian / Bosnian / Serbian (Latin).
+
+No dependencies, no accounts, no network calls except DNS forwarding. Kotlin, ~2k lines.
+
+## Install
+
+Needs a computer with `adb`. Tested on Samsung Galaxy S10+ (Android 12) and the Android 12 emulator.
+
+1. Build: `./gradlew assembleDebug` (JDK 17, Android SDK 34).
+2. On the phone: enable Developer options → USB debugging.
+3. **Remove all accounts** (Settings → Accounts). Android only allows a Device Owner on a phone with zero accounts.
+   Some apps keep hidden accounts (e.g. Instagram, Reddit); if `dpm` still complains, temporarily uninstall them
+   with `adb shell pm uninstall -k --user 0 <pkg>` (keeps data) and restore with `adb shell cmd package install-existing <pkg>`.
+4. Install and make Focus the device owner:
    ```
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    adb shell dpm set-device-owner com.fokus.os/.FokusAdmin
-   ```
-5. Uključi zaštitu od Shortsa (isto se može ručno u Postavke → Pristupačnost → Instalirane usluge):
-   ```
    adb shell settings put secure enabled_accessibility_services com.fokus.os/com.fokus.os.ShortsGuardService
    adb shell settings put secure accessibility_enabled 1
    ```
-6. Pritisni Home → prođi čarobnjak → Zaključaj.
-7. Vrati račune (Google za Play/WhatsApp backup, itd.).
-8. Kad je sve namješteno: Focus postavke → "Blokiraj USB debugging".
+5. Press Home → go through the wizard → Lock. Add your accounts back.
 
-## Izlaz
-Focus postavke → Otključaj → "Deaktiviraj Focus" vraća sve u normalu i uklanja device owner.
+Updates: `adb install -r` with the same signing key keeps the device owner and all settings.
 
-## Struktura
-- `Policy.kt`: sakrivanje aplikacija, ograničenja, always-on VPN, deaktivacija
-- `Rules.kt`: pravila (domena ili domena/putanja), paketi zabrana
-- `BrowserActivity.kt`: WebView browser; provjera u shouldOverrideUrlLoading, shouldInterceptRequest i doUpdateVisitedHistory (SPA, npr. YouTube Shorts)
-- `DnsVpnService.kt`: lokalni VPN koji hvata samo DNS (NXDOMAIN za zabranjene domene)
-- `ShortsGuardService.kt`: accessibility servis, zatvara Shorts u YouTube aplikaciji; ako je ugašen, YouTube se sakrije. ID-eve provjeri sa `scripts/yt_shorts_ids.sh`
-- `Bloat.kt`: grupe pozadinskih aplikacija koje se sakrivaju
-- `UnlockActivity.kt`: prepisivanje teksta bez lijepljenja + odgoda; otključano 15 min
-- `WizardActivity.kt`, `SettingsActivity.kt`, `LauncherActivity.kt`
+## Security model
+
+The adversary is **you, at a weak moment**. See [`docs/SECURITY_RAKE.md`](docs/SECURITY_RAKE.md) for the full map of
+bypass vectors and what was done about each.
+
+Known limits (by design of Android, not fixable by an app):
+- Recovery-mode factory reset (hardware buttons) wipes the phone and Focus with it.
+- Apps with their own DNS-over-HTTPS can bypass the DNS filter (Chrome is hidden for this reason).
+- The recents screen in gesture navigation always comes from the system launcher.
+- The Shorts detector relies on YouTube's view IDs; `scripts/yt_shorts_ids.sh` helps update them.
+
+## Project layout
+
+| File | What |
+|---|---|
+| `Policy.kt` | hiding apps, user restrictions, always-on VPN, deactivation |
+| `Rules.kt` | URL rules, block packs, proxy/IP handling |
+| `BrowserActivity.kt` | WebView browser enforcing rules |
+| `DnsVpnService.kt` | DNS-only local VPN |
+| `ShortsGuardService.kt` | accessibility service for YouTube Shorts |
+| `UnlockActivity.kt` | retype-to-unlock + delay |
+| `WizardActivity.kt`, `SettingsActivity.kt`, `LauncherActivity.kt` | UI |
+| `Bloat.kt` | background app groups |
+
+## License
+
+MIT
