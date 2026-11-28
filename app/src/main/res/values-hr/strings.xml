@@ -10,14 +10,14 @@
 
     <string name="delay_none">bez čekanja</string>
 
-    <string name="wiz_step">Fokus · korak %1$d / 6</string>
-    <string name="wiz_welcome_title">Dobrodošao u Fokus</string>
+    <string name="wiz_step">Focus · korak %1$d / 6</string>
+    <string name="wiz_welcome_title">Dobrodošao u Focus</string>
     <string name="wiz_welcome_body">Sada biraš šta tvoj telefon smije. Nakon zaključavanja možeš sve postrožiti kad hoćeš, ali za popuštanje moraš prepisati dugi tekst (i po želji pričekati).</string>
-    <string name="wiz_owner_ok">✅ Fokus upravlja uređajem, pravila će se provoditi.</string>
-    <string name="wiz_owner_missing">⚠️ Fokus još nije vlasnik uređaja, pa pravila neće raditi. Na računaru pokreni:</string>
+    <string name="wiz_owner_ok">✅ Focus upravlja uređajem, pravila će se provoditi.</string>
+    <string name="wiz_owner_missing">⚠️ Focus još nije vlasnik uređaja, pa pravila neće raditi. Na računaru pokreni:</string>
     <string name="wiz_owner_accounts">Prije toga ukloni sve račune (Google, Samsung) u Postavke → Računi. Poslije ih možeš vratiti.</string>
     <string name="wiz_apps_title">Koje aplikacije smiju biti na telefonu?</string>
-    <string name="wiz_apps_body">Sve što nije označeno se sakrije. Browseri (Chrome, Samsung Internet…) se uvijek sakriju, umjesto njih je Fokus browser s tvojim pravilima.</string>
+    <string name="wiz_apps_body">Sve što nije označeno se sakrije. Browseri (Chrome, Samsung Internet…) se uvijek sakriju, umjesto njih je Focus browser s tvojim pravilima.</string>
     <string name="mode_blacklist">Blacklista: sve je dozvoljeno osim zabranjenog</string>
     <string name="mode_whitelist">Whitelista (napredno): dozvoljene SAMO stranice s liste</string>
     <string name="wiz_block_packs">Zabrani pakete:</string>
@@ -47,14 +47,14 @@
     <string name="sum_dns">Filter za cijeli telefon: %1$s</string>
     <string name="sum_unlock">Otključavanje: %1$d rečenica + %2$s</string>
     <string name="wiz_lock">🔒 Zaključaj i počni</string>
-    <string name="locked_toast">Fokus je zaključan</string>
+    <string name="locked_toast">Focus je zaključan</string>
 
-    <string name="set_title">Fokus postavke</string>
+    <string name="set_title">Focus postavke</string>
     <string name="set_unlocked">🔓 Otključano još ~%1$d min</string>
     <string name="set_not_locked">🔓 Nije zaključano</string>
     <string name="set_locked">🔒 Zaključano. Strože možeš uvijek, blaže tek nakon otključavanja.</string>
     <string name="set_unlock_btn">Otključaj…</string>
-    <string name="set_not_owner">⚠️ Fokus nije vlasnik uređaja, pravila se ne provode.</string>
+    <string name="set_not_owner">⚠️ Focus nije vlasnik uređaja, pravila se ne provode.</string>
     <string name="sec_apps">Aplikacije</string>
     <string name="set_whitelist">Whitelist mod (dozvoljene samo stranice s liste)</string>
     <string name="sec_blocked">Zabranjeno (%1$d)</string>
@@ -70,11 +70,11 @@
     <string name="sec_protect">Zaštita</string>
     <string name="set_block_debug">Blokiraj USB debugging (uključi tek kad je sve namješteno)</string>
     <string name="sec_danger">Opasna zona</string>
-    <string name="set_deactivate">Deaktiviraj Fokus i vrati telefon u normalu</string>
-    <string name="deact_title">Deaktivirati Fokus?</string>
-    <string name="deact_msg">Sve aplikacije se vraćaju, ograničenja se brišu i Fokus prestaje biti vlasnik uređaja.</string>
+    <string name="set_deactivate">Deaktiviraj Focus i vrati telefon u normalu</string>
+    <string name="deact_title">Deaktivirati Focus?</string>
+    <string name="deact_msg">Sve aplikacije se vraćaju, ograničenja se brišu i Focus prestaje biti vlasnik uređaja.</string>
     <string name="deact_ok">Deaktiviraj</string>
-    <string name="deact_done">Fokus je deaktiviran</string>
+    <string name="deact_done">Focus je deaktiviran</string>
     <string name="need_unlock">Ovo popušta pravila: prvo otključaj.</string>
     <string name="invalid_address">Neispravna adresa</string>
 
@@ -111,8 +111,8 @@
     <string name="br_downloading">Preuzimam %1$s</string>
     <string name="br_download_failed">Preuzimanje nije uspjelo</string>
     <string name="br_no_app">Nema aplikacije za ovaj link</string>
-    <string name="br_blocked_title">🚫 Fokus je blokirao ovu stranicu</string>
-    <string name="br_blocked_body">Ako ti stvarno treba, promijeni pravila u Fokus postavkama.</string>
+    <string name="br_blocked_title">🚫 Focus je blokirao ovu stranicu</string>
+    <string name="br_blocked_body">Ako ti stvarno treba, promijeni pravila u Focus postavkama.</string>
 
     <string name="preset_social">Društvene mreže (Facebook, Instagram, TikTok, X, Reddit…)</string>
     <string name="preset_youtube">Sav YouTube</string>
@@ -136,13 +136,18 @@
     <string name="bloat_google">Google dodaci (de-Google)</string>
     <string name="bloat_google_desc">Google aplikacija i Asistent, Duo/Meet, Feedback, Google Wellbeing, telemetrija. Play trgovina i Play servisi ostaju.</string>
 
-    <string name="guard_service_name">Fokus zaštita od Shortsa</string>
-    <string name="guard_service_desc">Zatvara YouTube Shorts u YouTube aplikaciji čim se otvori. Ako ovo isključiš, Fokus sakrije YouTube dok se ne uključi ponovo.</string>
+    <string name="guard_service_name">Focus zaštita od Shortsa</string>
+    <string name="guard_service_desc">Zatvara YouTube Shorts u YouTube aplikaciji čim se otvori. Ako ovo isključiš, Focus sakrije YouTube dok se ne uključi ponovo.</string>
     <string name="guard_check">Blokiraj Shorts i u YouTube aplikaciji</string>
-    <string name="guard_body">Treba jednom uključiti Pristupačnost za "Fokus zaštita od Shortsa". Ako se isključi, YouTube se sakrije dok se ne vrati.</string>
+    <string name="guard_body">Treba jednom uključiti Pristupačnost za "Focus zaštita od Shortsa". Ako se isključi, YouTube se sakrije dok se ne vrati.</string>
     <string name="guard_status_on">✅ Zaštita od Shortsa radi</string>
-    <string name="guard_status_off">⚠️ Zaštita od Shortsa je isključena, pa je YouTube sakriven. Uključi "Fokus zaštita od Shortsa" u Pristupačnosti.</string>
+    <string name="guard_status_off">⚠️ Zaštita od Shortsa je isključena, pa je YouTube sakriven. Uključi "Focus zaštita od Shortsa" u Pristupačnosti.</string>
     <string name="guard_enable_btn">Otvori postavke Pristupačnosti</string>
-    <string name="guard_launcher_warning">YouTube je sakriven dok ne uključiš "Fokus zaštita od Shortsa" u Pristupačnosti. Tapni ovdje.</string>
-    <string name="guard_blocked">Fokus je blokirao Shorts</string>
+    <string name="guard_launcher_warning">YouTube je sakriven dok ne uključiš "Focus zaštita od Shortsa" u Pristupačnosti. Tapni ovdje.</string>
+    <string name="guard_blocked">Focus je blokirao Shorts</string>
+
+    <string name="search_hint">Traži…</string>
+    <string name="search_none">Ništa nije pronađeno</string>
+    <string name="edit_hint">Strelicama ▲ ▼ promijeni redoslijed</string>
+    <string name="edit_done">✓ Gotovo</string>
 </resources>

@@ -54,7 +54,7 @@ class DnsVpnService : VpnService() {
     private fun start() {
         val pfd = try {
             Builder()
-                .setSession("Fokus filter")
+                .setSession("Focus filter")
                 .addAddress("10.111.222.1", 32)
                 .addDnsServer(FAKE_DNS)
                 .addRoute(FAKE_DNS, 32)

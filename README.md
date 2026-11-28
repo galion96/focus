@@ -1,4 +1,4 @@
-# Fokus
+# Focus
 
 Minimalistički, zaključani Android: početni ekran s odabranim aplikacijama, browser s pravilima,
 DNS filter za cijeli telefon. Postrožiti se može uvijek, a za popuštanje treba prepisati tekst (i po želji čekati).
@@ -26,10 +26,10 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
    ```
 6. Pritisni Home → prođi čarobnjak → Zaključaj.
 7. Vrati račune (Google za Play/WhatsApp backup, itd.).
-8. Kad je sve namješteno: Fokus postavke → "Blokiraj USB debugging".
+8. Kad je sve namješteno: Focus postavke → "Blokiraj USB debugging".
 
 ## Izlaz
-Fokus postavke → Otključaj → "Deaktiviraj Fokus" vraća sve u normalu i uklanja device owner.
+Focus postavke → Otključaj → "Deaktiviraj Focus" vraća sve u normalu i uklanja device owner.
 
 ## Struktura
 - `Policy.kt`: sakrivanje aplikacija, ograničenja, always-on VPN, deaktivacija

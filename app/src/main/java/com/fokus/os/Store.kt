@@ -20,6 +20,7 @@ data class Config(
     var hiddenByUs: MutableSet<String> = mutableSetOf(),
     var bloatGroups: MutableSet<String> = mutableSetOf(),
     var shortsGuard: Boolean = true,
+    var appOrder: MutableList<String> = mutableListOf(),
 ) {
     val isUnlocked: Boolean get() = !locked || System.currentTimeMillis() < unlockedUntil
 
@@ -35,6 +36,7 @@ data class Config(
         put("hiddenByUs", JSONArray(hiddenByUs.toList()))
         put("bloatGroups", JSONArray(bloatGroups.toList()))
         put("shortsGuard", shortsGuard)
+        put("appOrder", JSONArray(appOrder))
     }.toString()
 
     companion object {
@@ -63,6 +65,7 @@ data class Config(
                 hiddenByUs = o.optJSONArray("hiddenByUs").strings().toMutableSet(),
                 bloatGroups = o.optJSONArray("bloatGroups").strings().toMutableSet(),
                 shortsGuard = o.optBoolean("shortsGuard", true),
+                appOrder = o.optJSONArray("appOrder").strings(),
             )
         }
     }
