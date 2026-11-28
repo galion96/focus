@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".WizardActivity" android:exported="false" />
+        <activity android:name=".WizardActivity" android:exported="false" android:launchMode="singleTask" />
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".UnlockActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 

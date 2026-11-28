@@ -168,4 +168,10 @@
     <string name="edit_hint">Reorder with ▲ ▼</string>
     <string name="edit_done">✓ Done</string>
     <string name="set_strict_installs">Block installing and updating apps (strictest; allowed only while unlocked)</string>
+    <string name="sec_home">Home screen</string>
+    <string name="home_per_page">Apps per page: %1$s</string>
+    <string name="home_auto">auto</string>
+    <string name="home_sort_alpha">Sort alphabetically</string>
+    <string name="home_edit_order">Edit order…</string>
+    <string name="home_alpha_hint">Turn off alphabetical sorting in Focus settings to reorder</string>
 </resources>

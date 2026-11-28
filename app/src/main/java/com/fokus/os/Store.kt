@@ -24,6 +24,8 @@ data class Config(
     var shortsGuard: Boolean = true,
     var appOrder: MutableList<String> = mutableListOf(),
     var strictInstalls: Boolean = false,
+    var perPage: Int = 0,               // 0 = automatski koliko stane
+    var sortAlpha: Boolean = false,     // true = abecedno, false = vlastiti raspored
 ) {
     val isUnlocked: Boolean get() = !locked || System.currentTimeMillis() < unlockedUntil
 
@@ -55,6 +57,7 @@ data class Config(
         put("shortsGuard", shortsGuard)
         put("appOrder", JSONArray(appOrder))
         put("strictInstalls", strictInstalls)
+        put("perPage", perPage); put("sortAlpha", sortAlpha)
     }.toString()
 
     companion object {
@@ -85,6 +88,8 @@ data class Config(
                 shortsGuard = o.optBoolean("shortsGuard", true),
                 appOrder = o.optJSONArray("appOrder").strings(),
                 strictInstalls = o.optBoolean("strictInstalls"),
+                perPage = o.optInt("perPage", 0),
+                sortAlpha = o.optBoolean("sortAlpha"),
             )
         }
     }

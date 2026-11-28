@@ -52,6 +52,18 @@ class SettingsActivity : Activity() {
             })
         }
 
+        section(v, getString(R.string.sec_home))
+        val perOpts = listOf(0, 4, 5, 6, 7, 8, 10, 12)
+        v.addView(stepper(getString(R.string.home_per_page,
+            if (c.perPage == 0) getString(R.string.home_auto) else c.perPage.toString()), perOpts, c.perPage) { nv, _ ->
+            c.perPage = nv; save(c)
+        })
+        v.addView(check(getString(R.string.home_sort_alpha), c.sortAlpha) { _, on -> c.sortAlpha = on; save(c) })
+        if (!c.sortAlpha) v.addView(button(getString(R.string.home_edit_order)) {
+            startActivity(Intent(this, LauncherActivity::class.java)
+                .putExtra(LauncherActivity.EXTRA_EDIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        })
+
         section(v, getString(R.string.browser))
         v.addView(check(getString(R.string.set_whitelist), c.whitelistMode) { box, on ->
             if (!on && !loosen()) { box.isChecked = true; return@check }

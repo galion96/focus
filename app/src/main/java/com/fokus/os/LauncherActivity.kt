@@ -24,7 +24,10 @@ import kotlin.math.abs
 class LauncherActivity : Activity() {
     private data class Item(val key: String, val label: String, val open: () -> Unit)
 
-    companion object { const val BROWSER_KEY = "@browser" }
+    companion object {
+        const val BROWSER_KEY = "@browser"
+        const val EXTRA_EDIT = "edit"
+    }
 
     private lateinit var area: FrameLayout
     private lateinit var search: EditText
@@ -123,10 +126,15 @@ class LauncherActivity : Activity() {
         Thread { Policy.apply(applicationContext); runOnUiThread { loadItems(); render() } }.start()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_EDIT, false)) { editMode = true; render() }
+    }
+
     override fun onPause() {
         super.onPause()
         // svaki povratak na početni ekran kreće ispočetka
-        editMode = false
+        if (intent?.getBooleanExtra(EXTRA_EDIT, false) == true) intent.removeExtra(EXTRA_EDIT) else editMode = false
         if (search.text.isNotEmpty()) search.setText("")
         page = 0
         hideKeyboard()
@@ -141,7 +149,7 @@ class LauncherActivity : Activity() {
             startActivity(Intent(this, BrowserActivity::class.java))
         }
         val order = c.appOrder
-        items = all.sortedWith(compareBy<Item>(
+        items = if (c.sortAlpha) all.sortedBy { it.label.lowercase() } else all.sortedWith(compareBy<Item>(
             { order.indexOf(it.key).let { i -> if (i < 0) Int.MAX_VALUE else i } },
             { it.label.lowercase() },
         ))
@@ -158,7 +166,20 @@ class LauncherActivity : Activity() {
         return t.lineHeight + dp(20)
     }
 
-    private fun perPage(): Int = (area.height / rowHeight()).coerceAtLeast(1)
+    /** Koliko aplikacija po stranici: iz postavki, ili automatski koliko stane uz normalnu veličinu slova. */
+    private fun perPage(): Int {
+        val fixed = Store.get(this).perPage
+        return if (fixed > 0) fixed else (area.height / rowHeight()).coerceAtLeast(1)
+    }
+
+    /** Veličina slova: 26sp, ili manja ako izabrani broj po stranici inače ne bi stao. */
+    private fun rowTextSp(): Float {
+        val fixed = Store.get(this).perPage
+        if (fixed <= 0 || area.height == 0) return 26f
+        val rowPx = area.height / fixed - dp(20)
+        val sp = rowPx / resources.displayMetrics.scaledDensity / 1.2f
+        return sp.coerceIn(12f, 26f)
+    }
 
     private fun flip(d: Int) {
         val pages = pageCount()
@@ -183,11 +204,15 @@ class LauncherActivity : Activity() {
         page = page.coerceIn(0, pages - 1)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for (it in list.drop(page * per).take(per)) {
-            col.addView(label(it.label, 26f).apply {
+            col.addView(label(it.label, rowTextSp()).apply {
                 setPadding(0, dp(10), 0, dp(10))
                 maxLines = 1
                 setOnClickListener { _ -> it.open() }
-                setOnLongClickListener { editMode = true; hideKeyboard(); render(); true }
+                setOnLongClickListener {
+                if (Store.get(this@LauncherActivity).sortAlpha) toast(getString(R.string.home_alpha_hint))
+                else { editMode = true; hideKeyboard(); render() }
+                true
+            }
             })
         }
         if (list.isEmpty() && query.isNotEmpty()) col.addView(label(getString(R.string.search_none), 16f, Col.MUTED))

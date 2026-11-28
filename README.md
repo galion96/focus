@@ -9,16 +9,16 @@ Afterwards, making things **stricter is instant**, but **loosening them is hard*
 It runs as a **Device Owner** app, so it can actually enforce rules (hide apps, block factory reset, lock VPN settings),
 not just nag you like a normal screen-time app.
 
-| Wizard | Home | Shorts blocked | Unlock |
-|---|---|---|---|
-| ![](screenshots/02_carobnjak_browser_pravila.png) | ![](screenshots/04_pocetni_ekran.png) | ![](screenshots/06_shorts_blokiran.png) | ![](screenshots/08_otkljucavanje_prepisivanje.png) |
+| Wizard | Home + search | Reorder | Shorts blocked | Settings | Unlock |
+|---|---|---|---|---|---|
+| ![](screenshots/03_wizard_browser.png) | ![](screenshots/08_search.png) | ![](screenshots/09_reorder.png) | ![](screenshots/10_shorts_blocked.png) | ![](screenshots/12_settings.png) | ![](screenshots/13_unlock.png) |
 
-Demo video: [`screenshots/demo.mp4`](screenshots/demo.mp4)
+Demo video: [`screenshots/demo.mp4`](screenshots/demo.mp4) · all screens in [`screenshots/`](screenshots/)
 
 ## Features
 
 - **Setup wizard**: pick allowed apps, browser rules, phone-wide filter, unlock difficulty.
-- **Minimal text launcher**: search, pages (swipe), long-press to reorder.
+- **Minimal text launcher**: search, pages (swipe), long-press to reorder; apps per page and alphabetical sort are configurable.
 - **Built-in browser with rules**: block whole sites or just paths (`youtube.com/shorts`), or whitelist-only mode.
   Catches single-page-app navigation (tapping "Shorts" inside YouTube), iframes, raw IPs, and proxy/translate/archive sites.
   All other browsers are hidden.

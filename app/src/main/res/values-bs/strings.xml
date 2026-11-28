@@ -151,4 +151,10 @@
     <string name="edit_hint">Strelicama ▲ ▼ promijeni redoslijed</string>
     <string name="edit_done">✓ Gotovo</string>
     <string name="set_strict_installs">Blokiraj instaliranje i ažuriranje aplikacija (najstrože; dozvoljeno samo dok je otključano)</string>
+    <string name="sec_home">Početni ekran</string>
+    <string name="home_per_page">Aplikacija po stranici: %1$s</string>
+    <string name="home_auto">automatski</string>
+    <string name="home_sort_alpha">Poredaj abecedno</string>
+    <string name="home_edit_order">Uredi redoslijed…</string>
+    <string name="home_alpha_hint">Za vlastiti raspored isključi abecedno sortiranje u Focus postavkama</string>
 </resources>
