@@ -9,7 +9,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.URLUtil
@@ -28,6 +27,10 @@ class BrowserActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bar: EditText
     private var fileCb: ValueCallback<Array<Uri>>? = null
+    /** URL-ovi koji su se odmah preusmjerili dalje; "Natrag" ih preskače da ne vrate korisnika naprijed. */
+    private val redirects = HashSet<String>()
+    private var lastUrl: String? = null
+    private var lastAt = 0L
 
     private val cfg get() = Store.get(this)
 
@@ -84,6 +87,10 @@ class BrowserActivity : Activity() {
 
             // SPA navigacija (npr. YouTube → Shorts) ne učitava novu stranicu, pa provjeravamo i ovdje
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                val now = System.currentTimeMillis()
+                val prev = lastUrl
+                if (!isReload && prev != null && prev != url && now - lastAt < 1200) redirects += prev
+                lastUrl = url; lastAt = now
                 if (url.startsWith("http") && !Rules.isAllowed(cfg, url)) showBlocked(url)
             }
 
@@ -176,9 +183,30 @@ class BrowserActivity : Activity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && web.canGoBack()) { web.goBack(); return true }
-        return super.onKeyDown(keyCode, event)
+    /**
+     * "Natrag" preskače stavke povijesti koje bi odmah opet otišle naprijed ili na blokadu:
+     * stranicu "Blokirano", blokirane URL-ove (npr. Shorts na YouTubeu, inače petlja),
+     * preusmjeravanja i duplikate trenutne stranice.
+     */
+    private fun backSteps(): Int {
+        val list = web.copyBackForwardList()
+        val cur = list.currentIndex
+        val curUrl = list.currentItem?.url
+        var i = cur - 1
+        while (i >= 0) {
+            val u = list.getItemAtIndex(i)?.url ?: ""
+            val skip = !u.startsWith("http") || u == curUrl || u in redirects ||
+                u.startsWith("https://duckduckgo.com/l/") || !Rules.isAllowed(cfg, u)
+            if (!skip) return cur - i
+            i--
+        }
+        return 0
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val n = backSteps()
+        if (n > 0) { lastUrl = null; web.goBackOrForward(-n) } else super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -32,6 +32,7 @@
 
         <activity
             android:name=".BrowserActivity"
+            android:launchMode="singleTop"
             android:exported="true"
             android:label="@string/browser"
             android:configChanges="orientation|screenSize|keyboardHidden"
